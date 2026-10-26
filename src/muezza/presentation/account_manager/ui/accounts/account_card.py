@@ -13,6 +13,7 @@ from PyQt5.QtCore import (
     QPointF,
     QPropertyAnimation,
     QRectF,
+    QSize,
     Qt,
     QUrl,
     QVariantAnimation,
@@ -24,14 +25,24 @@ from PyQt5.QtGui import (
     QConicalGradient,
     QFont,
     QFontMetrics,
+    QIcon,
     QImage,
     QPainter,
     QPainterPath,
+    QPalette,
     QPen,
     QPixmap,
 )
 from PyQt5.QtSvg import QSvgRenderer
-from PyQt5.QtWidgets import QGraphicsOpacityEffect, QLabel, QWidget
+from PyQt5.QtWidgets import (
+    QGraphicsOpacityEffect,
+    QLabel,
+    QPushButton,
+    QStyle,
+    QStyleOptionButton,
+    QStylePainter,
+    QWidget,
+)
 
 from muezza.application.account_manager.view_models import (
     AccountCardMenuState,
@@ -125,6 +136,57 @@ def _premier_bars(accent: str, h: int) -> QPixmap:
         p.end()
         _bars_cache[key] = pm
     return pm
+
+class _MedalPill(QPushButton):
+    """Icon + count, laid out tightly (QSS-styled push buttons leave a wide
+    gap between icon and text that would cut the count off). Background,
+    border, hover and checked state still come from the stylesheet."""
+
+    PAD, GAP = 4, 3
+
+    def preferred_width(self) -> int:
+        text_w = self.fontMetrics().horizontalAdvance(self.text())
+        return max(28, self.PAD + self.iconSize().width() + self.GAP + text_w + self.PAD + 1)
+
+    def paintEvent(self, _event):
+        opt = QStyleOptionButton()
+        self.initStyleOption(opt)
+        painter = QStylePainter(self)
+        painter.drawPrimitive(QStyle.PE_PanelButtonCommand, opt)
+        size = self.iconSize()
+        top = (self.height() - size.height()) // 2
+        self.icon().paint(painter, self.PAD, top, size.width(), size.height())
+        painter.setPen(self.palette().color(QPalette.ButtonText))
+        left = self.PAD + size.width() + self.GAP
+        painter.drawText(left, 0, self.width() - left, self.height(), int(Qt.AlignVCenter | Qt.AlignLeft), self.text())
+
+
+_medal_glyph: QIcon | None = None
+
+
+def _medal_glyph_icon() -> QIcon:
+    """A small painted medal (ribbon + disc) for when no medal icon is cached."""
+    global _medal_glyph
+    if _medal_glyph is None:
+        pm = QPixmap(26, 26)
+        pm.fill(Qt.transparent)
+        pm.setDevicePixelRatio(2.0)
+        painter = QPainter(pm)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor(palette.TEXT_MUTED))
+        ribbon = QPainterPath()
+        ribbon.moveTo(3.5, 0.5)
+        ribbon.lineTo(6.5, 6.5)
+        ribbon.lineTo(9.5, 0.5)
+        ribbon.closeSubpath()
+        painter.drawPath(ribbon)
+        painter.setBrush(QColor(palette.TEXT_DIM))
+        painter.drawEllipse(QRectF(2.5, 5.0, 8.0, 8.0))
+        painter.end()
+        _medal_glyph = QIcon(pm)
+    return _medal_glyph
+
 
 def _rating_font(px: int, weight: int = 800) -> QFont:
     """The CS2 rating font: bundled Poppins ExtraBold (Segoe UI if missing)."""
@@ -247,6 +309,20 @@ class AccountCard(QWidget):
         self._nm_lbl.setText(
             QFontMetrics(name_font).elidedText(display, Qt.ElideRight, self.CARD_W - 16)
         )
+
+        # Medal pill (top-left, under the level): first medal + count; a click
+        # drops down every medal of the account (see medal_popup).
+        self._medals_btn = _MedalPill(self)
+        self._medals_btn.setObjectName("medals_btn")
+        self._medals_btn.setCheckable(True)
+        self._medals_btn.setCursor(Qt.PointingHandCursor)
+        self._medals_btn.setFocusPolicy(Qt.NoFocus)
+        self._medals_btn.setGeometry(8, 25, 36, 18)
+        self._medals_btn.setIconSize(QSize(13, 13))
+        self._medals_btn.hide()
+        self._medals_btn.clicked.connect(self._toggle_medal_popup)
+        self._medal_popup = None
+        self._medal_popup_closed_at = 0.0
 
         # Sub-label: token/JWT health, revealed on hover/selection. Slides up from
         # below the card into a slot beneath the footer line.
@@ -686,11 +762,51 @@ class AccountCard(QWidget):
         self._prime = state.prime
         self._service_medal = state.service_medal
         self._medals = state.medals
+        self._update_medal_button()
         self._note = state.note
         self._last_check = state.last_check
         self._check_pending = state.check_pending
         self._refresh_tooltip()
         self.update()
+
+    # --- medal drop-down ---------------------------------------------------------
+
+    def _update_medal_button(self) -> None:
+        count = len(self._medals)
+        self._medals_btn.setVisible(count > 0)
+        if not count:
+            if self._medal_popup is not None:
+                self._medal_popup.close()
+            return
+        self._medals_btn.setText(str(count) if count < 100 else "99+")
+        icon_path = next((path for _name, path in self._medals if path), None)
+        self._medals_btn.setIcon(QIcon(icon_path) if icon_path else _medal_glyph_icon())
+        self._medals_btn.ensurePolished()  # QSS font size, so the width fits the count
+        self._medals_btn.setFixedWidth(self._medals_btn.preferred_width())
+        self._medals_btn.setToolTip(f"Show {count} medal{'s' if count != 1 else ''}")
+
+    def _toggle_medal_popup(self) -> None:
+        if self._medal_popup is not None:
+            self._medal_popup.close()
+            return
+        # The click on this pill that closed the popup (a click outside it)
+        # arrives here too; it must not reopen it straight away.
+        if time.monotonic() - self._medal_popup_closed_at < 0.3:
+            self._medals_btn.setChecked(False)
+            return
+        from muezza.presentation.account_manager.ui.accounts.medal_popup import MedalPopup
+
+        title = self.acc.get("persona_name") or self.acc.get("account_name", "")
+        popup = MedalPopup(self._medals, title=title, parent=self)
+        popup.closed.connect(self._on_medal_popup_closed)
+        self._medal_popup = popup
+        self._medals_btn.setChecked(True)
+        popup.open_below(self._medals_btn)
+
+    def _on_medal_popup_closed(self) -> None:
+        self._medal_popup = None
+        self._medal_popup_closed_at = time.monotonic()
+        self._medals_btn.setChecked(False)
 
     def _set_cooldown(self, expires: int) -> None:
         """Store the cooldown EXPIRY so the card can format it two ways: a short

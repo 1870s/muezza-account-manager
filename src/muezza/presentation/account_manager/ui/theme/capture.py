@@ -155,7 +155,9 @@ def schedule_capture_exclusion_for_widget(widget, *, enabled: bool) -> None:
 
 
 def install_capture_exclusion_popup_filter(app, *, enabled_getter) -> object | None:
-    """Exclude QMenu popups (separate HWNDs) from screen capture when shown."""
+    """Exclude QMenu popups and the app's own popups (separate HWNDs that set
+    the ``capture_popup`` property, e.g. the medal drop-down) from screen
+    capture when shown."""
     if not capture_exclusion_available():
         return None
     try:
@@ -166,7 +168,9 @@ def install_capture_exclusion_popup_filter(app, *, enabled_getter) -> object | N
 
     class _CaptureExclusionPopupFilter(QObject):
         def eventFilter(self, obj, event):
-            if event.type() == QEvent.Show and isinstance(obj, QMenu):
+            if event.type() == QEvent.Show and (
+                isinstance(obj, QMenu) or obj.property("capture_popup") is True
+            ):
                 schedule_capture_exclusion_for_widget(obj, enabled=bool(enabled_getter()))
             return super().eventFilter(obj, event)
 

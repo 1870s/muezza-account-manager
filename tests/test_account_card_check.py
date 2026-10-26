@@ -173,3 +173,67 @@ def test_tooltip_lists_medals_as_icons_with_a_text_fallback(_app, tmp_path):
     assert "Medals" in tip
     assert "<img" in tip and "874.png" in tip
     assert "2025 Service Medal" in tip  # no icon yet -> name instead
+
+
+# --- medal drop-down ---------------------------------------------------------
+
+
+def _medal_files(tmp_path, n):
+    from PyQt5.QtGui import QColor
+
+    paths = []
+    for i in range(n):
+        pm = QPixmap(64, 64)
+        pm.fill(QColor("#8b5cf6"))
+        path = str(tmp_path / f"{i}.png")
+        pm.save(path)
+        paths.append(path)
+    return paths
+
+
+def test_medal_pill_is_hidden_without_medals(_app):
+    card = _card()
+    card.set_view_state(_state())
+    assert card._medals_btn.isHidden()
+
+
+def test_medal_pill_shows_the_count(_app, tmp_path):
+    card = _card()
+    icons = _medal_files(tmp_path, 2)
+    card.set_view_state(_state(medals=(("A", icons[0]), ("B", icons[1]), ("C", None))))
+    assert not card._medals_btn.isHidden()
+    assert card._medals_btn.text() == "3"
+    assert "3 medals" in card._medals_btn.toolTip()
+
+
+def test_medal_pill_drops_down_every_medal_and_closes_again(_app, tmp_path):
+    from PyQt5.QtWidgets import QLabel
+
+    card = _card()
+    icons = _medal_files(tmp_path, 2)
+    card.set_view_state(_state(medals=(("Coin", icons[0]), ("Medal", icons[1]), ("Pin w/o icon", None))))
+    card._medals_btn.click()
+    popup = card._medal_popup
+    assert popup is not None and popup.isVisible() and card._medals_btn.isChecked()
+    cells = popup.findChildren(QLabel, "medal_cell")
+    assert sorted(c.toolTip() for c in cells) == ["Coin", "Medal"]
+    assert any("Pin w/o icon" in lbl.text() for lbl in popup.findChildren(QLabel))
+    popup.close()
+    assert card._medal_popup is None and not card._medals_btn.isChecked()
+
+
+def test_the_click_that_closes_the_drop_down_does_not_reopen_it(_app, tmp_path):
+    card = _card()
+    card.set_view_state(_state(medals=(("Coin", _medal_files(tmp_path, 1)[0]),)))
+    card._medals_btn.click()
+    card._medal_popup.close()  # what a click outside (on the pill) does first …
+    card._medals_btn.click()   # … then the same click reaches the pill
+    assert card._medal_popup is None and not card._medals_btn.isChecked()
+
+
+def test_losing_all_medals_hides_the_pill_and_closes_the_drop_down(_app, tmp_path):
+    card = _card()
+    card.set_view_state(_state(medals=(("Coin", _medal_files(tmp_path, 1)[0]),)))
+    card._medals_btn.click()
+    card.set_view_state(_state(medals=()))
+    assert card._medals_btn.isHidden() and card._medal_popup is None
