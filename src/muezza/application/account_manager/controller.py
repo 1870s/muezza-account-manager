@@ -510,6 +510,13 @@ class AccountManagerController:
             self._medals = MedalCatalog()
         return self._medals
 
+    def ensure_medal_icons(self) -> int:
+        """Download the missing icon of any medal already on record (e.g. one
+        that failed at check time). Network: run off the Qt thread. Returns
+        how many icons were added."""
+        ids = {m for record in self._facade.metadata.all().values() for m in record.medals}
+        return self._medal_catalog().ensure(sorted(ids)) if ids else 0
+
     def medal_display(self, def_indexes) -> list[tuple[str, str | None]]:
         """(name, cached icon path or None) per medal — reads the cache only."""
         return self._medal_catalog().display(def_indexes) if def_indexes else []

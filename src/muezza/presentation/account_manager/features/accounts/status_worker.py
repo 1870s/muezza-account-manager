@@ -24,6 +24,7 @@ class StatusFetchWorker(QThread):
         super().__init__()
         self._ctrl = ctrl
         self.steamids = steamids
+        self.new_medal_icons = 0
 
     def run(self):
         # ``done`` must fire whatever happens: the UI waits for it, and an
@@ -49,4 +50,13 @@ class StatusFetchWorker(QThread):
                     info["avatar_path"] = path
         except Exception as exc:  # noqa: BLE001 - partial statuses are still shown
             logger.warning(f"Status refresh incomplete: {type(exc).__name__}: {exc}")
+        # Medal icons that failed to load earlier are retried here, so they show
+        # up without checking the account again.
+        self.new_medal_icons = 0
+        ensure_icons = getattr(self._ctrl, "ensure_medal_icons", None)
+        if ensure_icons is not None:
+            try:
+                self.new_medal_icons = ensure_icons()
+            except Exception as exc:  # noqa: BLE001 - icons are cosmetic
+                logger.debug(f"Medal icons not updated: {type(exc).__name__}")
         self.done.emit(result)

@@ -6,12 +6,12 @@ from muezza.infrastructure.steam.cs2_medals import MedalCatalog
 DAY = 86_400
 RAW = [
     {"id": "collectible-874", "def_index": "874", "name": "5 Year Veteran Coin",
-     "image": "https://cdn.example/coin"},
+     "image": "https://community.akamai.steamstatic.com/economy/image/COIN"},
     {"id": "collectible-4951", "def_index": 4951, "name": "2025 Service Medal",
-     "image": "https://cdn.example/medal", "type": "Service Medal"},
+     "image": "https://cdn.steamstatic.com/apps/730/icons/econ/status_icons/service_medal_2025.png", "type": "Service Medal"},
     {"id": "collectible-4957", "def_index": 4957, "name": "Shanghai 2024 Viewer Pass",
-     "image": "https://cdn.example/pass", "type": "Tournament Pass"},
-    {"id": "collectible-x", "name": "no def index", "image": "https://cdn.example/x"},
+     "image": "https://cdn.steamstatic.com/pass.png", "type": "Tournament Pass"},
+    {"id": "collectible-x", "name": "no def index", "image": "https://cdn.steamstatic.com/x.png"},
 ]
 
 
@@ -43,7 +43,7 @@ def test_ensure_fetches_the_catalog_and_64px_icons_once(tmp_path):
     cat.ensure([874, 4951])
     cat.ensure([874, 4951])
     assert net.catalog_fetches == 1
-    assert net.downloads == ["https://cdn.example/coin/64fx64f", "https://cdn.example/medal/64fx64f"]
+    assert net.downloads == ["https://community.akamai.steamstatic.com/economy/image/COIN/64fx64f", "https://cdn.steamstatic.com/apps/730/icons/econ/status_icons/service_medal_2025.png"]  # plain files get no size suffix
     assert cat.name(4951) == "2025 Service Medal"
     assert os.path.exists(cat.icon_path(874))
 
@@ -96,7 +96,7 @@ def test_catalog_is_stored_compact(tmp_path):
     stored = json.load(open(os.path.join(str(tmp_path), "catalog.json"), encoding="utf-8"))
     assert stored["v"] == 2
     assert stored["items"]["874"] == {
-        "name": "5 Year Veteran Coin", "image": "https://cdn.example/coin", "type": "",
+        "name": "5 Year Veteran Coin", "image": "https://community.akamai.steamstatic.com/economy/image/COIN", "type": "",
     }
     assert stored["items"]["4951"]["type"] == "Service Medal"
 
@@ -150,3 +150,99 @@ def test_an_empty_catalog_reply_never_replaces_a_good_one(tmp_path):
     cat._fetch = lambda _url: []
     cat.ensure([874])
     assert cat.name(874) == "5 Year Veteran Coin"
+
+
+ECON = "https://community.akamai.steamstatic.com/economy/image/COIN"
+DIRECT = "https://cdn.steamstatic.com/apps/730/icons/econ/status_icons/service_medal_2025.png"
+
+
+def test_icon_urls_by_kind_and_host():
+    from muezza.infrastructure.steam.cs2_medals import icon_urls
+
+    assert icon_urls(ECON) == [ECON + "/64fx64f", ECON]
+    assert icon_urls(DIRECT) == [DIRECT]
+    assert icon_urls("http://cdn.steamstatic.com/x.png") == []          # not https
+    assert icon_urls("https://evil.example/steamstatic.com/x.png") == []  # not a Steam CDN
+    assert icon_urls("https://steamstatic.com.evil.example/x.png") == []
+    assert icon_urls("") == []
+
+
+def test_one_failing_icon_never_stops_the_others(tmp_path):
+    net = Net()
+    real = net.download
+
+    def flaky(url, path):
+        if url.startswith(ECON):
+            raise OSError("404")
+        return real(url, path)
+
+    cat, _ = _catalog(tmp_path, net)
+    cat._download = flaky
+    assert cat.ensure([874, 4951]) == 1
+    assert cat.icon_path(874) is None and cat.icon_path(4951) is not None
+
+
+def test_economy_icon_falls_back_to_the_unsized_image(tmp_path):
+    net = Net()
+    real = net.download
+
+    def no_sized(url, path):
+        if url.endswith("/64fx64f"):
+            raise OSError("404")
+        return real(url, path)
+
+    cat, _ = _catalog(tmp_path, net)
+    cat._download = no_sized
+    cat.ensure([874])
+    assert cat.icon_path(874) is not None
+
+
+def test_plain_file_icons_become_square_and_tight(tmp_path):
+    from PIL import Image
+
+    from muezza.infrastructure.steam.cs2_medals import square_icon
+
+    path = str(tmp_path / "5261.png")
+    img = Image.new("RGBA", (512, 384), (0, 0, 0, 0))
+    img.paste((139, 92, 246, 255), (200, 120, 312, 264))  # the coin, with a transparent margin
+    img.save(path)
+    square_icon(path)
+    out = Image.open(path)
+    assert out.size == (64, 64)
+    # cropped to the coin, then fitted: it fills the full height
+    assert out.getchannel("A").getbbox()[1] == 0 and out.getchannel("A").getbbox()[3] == 64
+
+
+def test_square_icon_leaves_an_unreadable_file_alone(tmp_path):
+    from muezza.infrastructure.steam.cs2_medals import square_icon
+
+    path = tmp_path / "x.png"
+    path.write_bytes(b"not an image")
+    square_icon(str(path))
+    assert path.read_bytes() == b"not an image"
+
+
+PNG_BYTES = bytes([0x89]) + b"PNG" + bytes([13, 10, 26, 10]) + b"rest"
+
+
+def test_download_refuses_anything_that_is_not_an_image(tmp_path, monkeypatch):
+    import io
+
+    import pytest
+
+    from muezza.infrastructure.steam import cs2_medals
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(cs2_medals.urllib.request, "urlopen", lambda req, timeout: Resp(b"<html>404</html>"))
+    path = str(tmp_path / "1.png")
+    with pytest.raises(ValueError):
+        cs2_medals._download(DIRECT, path)
+    assert not (tmp_path / "1.png").exists() and not (tmp_path / "1.png.part").exists()
+    monkeypatch.setattr(cs2_medals.urllib.request, "urlopen", lambda req, timeout: Resp(PNG_BYTES))
+    assert cs2_medals._download(DIRECT, path) is True and (tmp_path / "1.png").exists()

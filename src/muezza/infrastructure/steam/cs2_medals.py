@@ -7,7 +7,7 @@ The CS2 server only gives each medal's item id (def_index). Names, types and
 image URLs come from the public ByMykel/CSGO-API dataset, whose images are on
 Steam's own CDN. Both are cached under the app's data folder: the catalog is
 refreshed weekly (or daily while a medal id is missing from it), and each icon
-is downloaded once at 64x64.
+is downloaded once (64x64 for Steam economy images, as-is for plain files).
 
 The catalog is also what decides which inventory items *are* medals: the GC's
 SO cache lists the whole inventory (weapons, cases, passes …), and only def
@@ -26,6 +26,7 @@ import logging
 import os
 import time
 import urllib.request
+from urllib.parse import urlparse
 
 from muezza.config.settings import ACCOUNT_MANAGER_DATA_DIR
 from muezza.infrastructure.persistence.atomic_write import atomic_write_text
@@ -58,12 +59,65 @@ def _fetch_json(url: str):
         return json.loads(resp.read().decode("utf-8"))
 
 
+_IMAGE_MAGIC = (b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF87a", b"GIF89a")
+_MAX_ICON_BYTES = 2 * 1024 * 1024
+# Medal images live on Steam's CDNs; the catalog (a third-party dataset) is
+# never trusted to point the app anywhere else.
+_ICON_HOSTS = ("steamstatic.com", "steamcdn-a.akamaihd.net", "steamusercontent.com")
+
+
+def _looks_like_image(data: bytes) -> bool:
+    return data.startswith(_IMAGE_MAGIC) or (data[:4] == b"RIFF" and data[8:12] == b"WEBP")
+
+
+def icon_urls(image: str) -> list[str]:
+    """Where to fetch a medal's icon from, best first. Steam economy images
+    take a size suffix (``…/64fx64f``); other entries are plain image files
+    (Premier and map coins, newer service medals) that a suffix would break."""
+    parsed = urlparse(image or "")
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not any(host == h or host.endswith("." + h) for h in _ICON_HOSTS):
+        return []
+    if "/economy/image/" in parsed.path:
+        return [f"{image.rstrip('/')}/{ICON_SIZE}", image]
+    return [image]
+
+
+def square_icon(path: str, size: int = 64) -> None:
+    """Make a downloaded icon a ``size``² PNG: crop the transparent margin,
+    fit, centre. Plain-file medal images are 512x384 with padding; economy
+    ones are 64x64 — after this every medal has the same footprint. Leaves
+    the file as it is if it can't be read."""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as src:
+            img = src.convert("RGBA")
+        bbox = img.getchannel("A").getbbox()
+        if bbox:
+            img = img.crop(bbox)
+        if img.size == (size, size):
+            return
+        img.thumbnail((size, size), Image.LANCZOS)
+        canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        canvas.paste(img, ((size - img.width) // 2, (size - img.height) // 2), img)
+        tmp = path + ".tmp"
+        canvas.save(tmp, "PNG")
+        os.replace(tmp, path)
+    except Exception as exc:  # noqa: BLE001 - the original image still works
+        logger.debug("medals: icon %s not normalised: %s", os.path.basename(path), exc)
+
+
 def _download(url: str, path: str) -> bool:
     tmp = path + ".part"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     try:
-        with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp, open(tmp, "wb") as f:
-            f.write(resp.read())
+        with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
+            data = resp.read(_MAX_ICON_BYTES + 1)
+        if len(data) > _MAX_ICON_BYTES or not _looks_like_image(data):
+            raise ValueError("not an image")
+        with open(tmp, "wb") as f:
+            f.write(data)
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):
@@ -99,21 +153,34 @@ class MedalCatalog:
 
     # --- network (off the Qt thread) --------------------------------------------
 
-    def ensure(self, def_indexes) -> None:
-        """Make sure the catalog knows these medals and their icons are cached."""
-        ids = [int(i) for i in def_indexes]
+    def ensure(self, def_indexes) -> int:
+        """Make sure the catalog knows these medals and their icons are cached.
+        Returns how many icons were downloaded. One icon failing never stops
+        the others."""
+        ids = list(dict.fromkeys(int(i) for i in def_indexes))
         if not ids:
-            return
+            return 0
         self._refresh_quietly(ids)
+        items = self._items()
         try:
-            items = self._items()
             os.makedirs(self._dir, exist_ok=True)
-            for i in ids:
-                item = items.get(str(i))
-                if item and item.get("image") and not self.icon_path(i):
-                    self._download(f"{item['image']}/{ICON_SIZE}", self._icon_file(i))
-        except Exception as exc:  # noqa: BLE001 - icons are cosmetic; never fail a check
-            logger.debug("medals: could not update icons: %s", exc)
+        except OSError as exc:
+            logger.debug("medals: no icon cache: %s", exc)
+            return 0
+        downloaded = 0
+        for i in ids:
+            item = items.get(str(i))
+            if not item or self.icon_path(i):
+                continue
+            for url in icon_urls(item.get("image", "")):
+                try:
+                    self._download(url, self._icon_file(i))
+                    square_icon(self._icon_file(i))
+                    downloaded += 1
+                    break
+                except Exception as exc:  # noqa: BLE001 - icons are cosmetic; never fail a check
+                    logger.debug("medals: icon %s from %s failed: %s", i, url, exc)
+        return downloaded
 
     def medals_among(self, def_indexes) -> list[int] | None:
         """The def indexes the catalog confirms as profile medals, in the given

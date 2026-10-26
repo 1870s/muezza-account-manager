@@ -318,6 +318,10 @@ class AccountCoordinator:
         if profiles:
             self._ctrl.persist_profiles(profiles)
 
+        # Medal icons fetched in the same pass: show them on the cards now.
+        if getattr(self._status_worker, "new_medal_icons", 0):
+            self.apply_card_metadata()
+
         # Bans arrive after the initial render, so the "no bans" filter must be
         # re-evaluated once they're known.
         if self._grid.has_active_filters():
