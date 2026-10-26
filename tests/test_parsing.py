@@ -1,4 +1,4 @@
-from warestore.domain.accounts.services.token_parser import TokenParser
+from muezza.domain.accounts.services.token_parser import TokenParser
 
 PARSER = TokenParser()
 JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"

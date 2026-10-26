@@ -3,9 +3,9 @@ import json
 import time
 from types import SimpleNamespace
 
-from warestore.domain.auth.jwt_service import SteamJwtService
-from warestore.domain.accounts.services.token_parser import TokenParser
-from warestore.domain.steam.services.login_service import SteamLoginService
+from muezza.domain.auth.jwt_service import SteamJwtService
+from muezza.domain.accounts.services.token_parser import TokenParser
+from muezza.domain.steam.services.login_service import SteamLoginService
 
 SAMPLE_JWT = "ey.payload.sig"
 
@@ -109,6 +109,13 @@ class FakeTokens:
 
     def save_all(self, tokens):
         self.saved = tokens
+
+    def update(self, mutate):
+        data = dict(self.saved)
+        changed = mutate(data)
+        if changed:
+            self.saved = data
+        return changed
 
     def store(self, steam_id, username, token):
         self.saved[steam_id] = {"username": username, "token": token}
@@ -274,3 +281,74 @@ def test_identical_token_is_not_rewritten(monkeypatch):
     service = _make_service(files, crypto, tokens)
 
     assert service.extract_tokens_from_steam() == 0
+
+
+class _TextFiles(FakeFiles):
+    """FakeFiles that keeps loginusers.vdf as real text."""
+
+    def __init__(self, text: str):
+        super().__init__(loginusers={}, local_vdf={})
+        self.text = text
+        self.writes = 0
+
+    def read_text(self, path):
+        return self.text
+
+    def write_text(self, path, text):
+        self.text = text
+        self.writes += 1
+
+
+_LOGINUSERS_TEXT = (
+    '"users"\n{\n'
+    '\t"76561198000000001"\n\t{\n'
+    '\t\t"AccountName"\t\t"main"\n\t\t"MostRecent"\t\t"1"\n'
+    "\t}\n}\n"
+)
+
+
+def test_restore_login_entry_adds_the_account_without_making_it_next(monkeypatch):
+    import vdf
+
+    monkeypatch.setattr("os.path.exists", lambda path: True)
+    files = _TextFiles(_LOGINUSERS_TEXT)
+    service = _make_service(files, FakeCrypto({}), FakeTokens())
+    assert service.restore_login_entry("76561198000000002", "alt") is True
+    users = vdf.loads(files.text)["users"]
+    assert users["76561198000000001"]["MostRecent"] == "1"  # still the next login
+    assert users["76561198000000002"]["AccountName"] == "alt"
+    assert users["76561198000000002"]["MostRecent"] == "0"
+    assert users["76561198000000002"]["RememberPassword"] == "1"
+
+
+def test_restore_login_entry_never_touches_an_existing_entry(monkeypatch):
+    monkeypatch.setattr("os.path.exists", lambda path: True)
+    files = _TextFiles(_LOGINUSERS_TEXT)
+    service = _make_service(files, FakeCrypto({}), FakeTokens())
+    assert service.restore_login_entry("76561198000000001", "renamed") is False
+    assert files.text == _LOGINUSERS_TEXT and files.writes == 0
+
+
+def test_cached_session_token_reads_connect_cache_without_writing(monkeypatch):
+    monkeypatch.setattr("os.path.exists", lambda path: True)
+    files = FakeFiles(loginusers={}, local_vdf=_connect_cache({"key_alt": "blob"}))
+    tokens = FakeTokens()
+    service = _make_service(files, FakeCrypto({"alt": SAMPLE_JWT}), tokens)
+    assert service.cached_session_token("alt") == SAMPLE_JWT
+    assert service.cached_session_token("unknown") == ""
+    assert tokens.saved == {}
+
+
+def test_extraction_leaves_an_unreadable_vault_alone(monkeypatch):
+    monkeypatch.setattr("os.path.exists", lambda path: True)
+    files = FakeFiles(
+        loginusers=_loginusers([("76500000000000001", "acct")]),
+        local_vdf=_connect_cache({"key_acct": "blob"}),
+    )
+
+    class LockedTokens(FakeTokens):
+        def update(self, mutate):
+            raise RuntimeError("vault locked")
+
+    service = _make_service(files, FakeCrypto({"acct": _jwt(100)}), LockedTokens())
+    assert service.extract_tokens_from_steam() == 0  # no crash, nothing overwritten

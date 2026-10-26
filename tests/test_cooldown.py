@@ -1,11 +1,11 @@
 from datetime import datetime, timedelta
 
-from warestore.domain.accounts.cooldown import (
+from muezza.domain.accounts.cooldown import (
     cooldown_progress,
     format_cooldown_remaining,
     is_cooldown_active,
 )
-from warestore.infrastructure.persistence.metadata_repository import (
+from muezza.infrastructure.persistence.metadata_repository import (
     AccountMetadataRepository,
 )
 
@@ -75,7 +75,7 @@ def test_is_cooldown_active():
 def test_presenter_pop_expired_cooldowns(monkeypatch):
     import time as time_mod
 
-    from warestore.application.account_manager.presenter import AccountManagerPresenter
+    from muezza.application.account_manager.presenter import AccountManagerPresenter
 
     fixed_now = 1_000_000
     monkeypatch.setattr(time_mod, "time", lambda: fixed_now)
@@ -86,7 +86,7 @@ def test_presenter_pop_expired_cooldowns(monkeypatch):
             self._until = {"1": fixed_now - 10, "2": fixed_now + 100}
 
         def get_metadata(self, steam_id: str):
-            from warestore.domain.accounts.models import AccountRecord
+            from muezza.domain.accounts.models import AccountRecord
 
             return AccountRecord(cooldown_until=self._until.get(steam_id, 0))
 

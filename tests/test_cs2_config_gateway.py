@@ -1,7 +1,7 @@
 import os
 
-from warestore.config.settings import CS2_APP_ID, STEAMID64_BASE
-from warestore.infrastructure.steam.cs2_config_gateway import Cs2ConfigGateway
+from muezza.config.settings import CS2_APP_ID, STEAMID64_BASE
+from muezza.infrastructure.steam.cs2_config_gateway import Cs2ConfigGateway
 
 SRC_SID = "76561198000000001"
 DST_SID = "76561198000000002"

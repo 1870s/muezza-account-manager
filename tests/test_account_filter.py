@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from PyQt5.QtWidgets import QApplication
 
-from warestore.presentation.account_manager.ui.accounts.account_grid import AccountGrid
+from muezza.presentation.account_manager.ui.accounts.account_grid import AccountGrid
 
 RED = "#cc4444"
 BLUE = "#4a9eda"

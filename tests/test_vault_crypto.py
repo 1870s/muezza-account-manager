@@ -1,6 +1,6 @@
 import pytest
 
-from warestore.infrastructure.persistence import vault_crypto
+from muezza.infrastructure.persistence import vault_crypto
 
 # Low iteration count keeps PBKDF2 fast in tests.
 ITERS = 1000

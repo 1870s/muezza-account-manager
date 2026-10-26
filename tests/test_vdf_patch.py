@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from warestore.domain.steam.services.vdf_patcher import VdfPatcher
+from muezza.domain.steam.services.vdf_patcher import VdfPatcher
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SID_A = "76561198000000001"

@@ -1,4 +1,4 @@
-from warestore.application.account_manager.presenter import AccountManagerPresenter
+from muezza.application.account_manager.presenter import AccountManagerPresenter
 
 
 class _FakeController:
@@ -37,7 +37,7 @@ class _FakeController:
         return 3600 if token else -1
 
     def get_metadata(self, steam_id: str):
-        from warestore.domain.accounts.models import AccountRecord
+        from muezza.domain.accounts.models import AccountRecord
 
         return AccountRecord(last_played=0)
 
@@ -102,7 +102,7 @@ def test_load_accounts_success():
 
 
 def test_load_accounts_prefers_cached_persona_and_avatar():
-    from warestore.domain.accounts.models import AccountRecord
+    from muezza.domain.accounts.models import AccountRecord
 
     ctrl = _FakeController()
     ctrl.all_metadata = lambda: {  # type: ignore[method-assign]

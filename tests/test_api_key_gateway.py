@@ -1,7 +1,7 @@
 import urllib.error
 
-import warestore.infrastructure.steam.api_key_gateway as mod
-from warestore.infrastructure.steam.api_key_gateway import SteamApiKeyGateway
+import muezza.infrastructure.steam.api_key_gateway as mod
+from muezza.infrastructure.steam.api_key_gateway import SteamApiKeyGateway
 
 KEY = "A" * 32
 

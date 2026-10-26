@@ -1,107 +1,58 @@
 <div align="center">
 
-<img src="assets/warestore.ico" width="96" alt="WareStore">
+<img src="assets/muezza-mark.png" width="96" alt="muezza">
 
-<h1>WareStore Account Manager</h1>
+<h1>muezza</h1>
 
-<p>Switch between dozens of Steam accounts in one click — no passwords, no Steam Guard, nothing of yours deleted.</p>
+<p>A modern Steam account manager — switch between dozens of Steam accounts in one click, without passwords or Steam Guard.</p>
 
-[![Latest release](https://img.shields.io/github/v/release/bet3rd/warestore?label=version&color=crimson)](https://github.com/bet3rd/warestore/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/bet3rd/warestore/total?color=crimson)](https://github.com/bet3rd/warestore/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-blue)](https://github.com/bet3rd/warestore/releases/latest)
-[![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
-
-<h3>
-<a href="#download">Download</a>
-<span> · </span>
-<a href="#features">Features</a>
-<span> · </span>
-<a href="#privacy--safety">Privacy</a>
-<span> · </span>
-<a href="https://warestore.cc">Website</a>
-</h3>
-
-<img src="assets/screenshot.png" width="900" alt="WareStore Account Manager 3.5: an account tooltip with CS2 tier and medals, and the settings panel with the accent color picker">
+<a href="https://muezza.at/">muezza.at</a>
 
 </div>
 
 ---
 
-WareStore is a Windows desktop app for managing a large collection of Steam accounts through their refresh tokens. It signs any account in instantly, straight from a saved token, and adds it alongside the accounts already on the machine — it never wipes what's there.
+Muezza is a Windows desktop app for managing a large collection of Steam accounts through their refresh tokens. It signs any account in instantly from a saved session and adds it alongside the accounts already on the machine — it never wipes what's there.
 
-## Download
-
-**[Download the latest installer](https://github.com/bet3rd/warestore/releases/latest)**
-
-It installs to Program Files and upgrades in place, so your accounts and settings survive updates.
-
-**Requirements:** Windows 10 or 11 (64-bit). Runs elevated — there's a UAC prompt on launch, because it manages Steam's files and processes.
-
-Windows SmartScreen may warn on first run, as the installer isn't code-signed. Choose **More info → Run anyway**.
+Muezza is a modified version of **[WareStore](https://github.com/bet3rd/warestore)** by bet3rd (GPL-3.0-or-later), rebranded and extended on 2026-10-26. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Features
 
-- **One-click switching** — sign in from a saved token by double-clicking a card or pressing `Alt`+`Enter`.
-- **Add accounts three ways** — paste a single token, bulk-import a list, or auto-extract the accounts already signed in.
-- **Account check** — a pasted token is checked with Steam before it's added (a rejected one asks before it's kept), and in the same invisible sign-in WareStore reads the account's CS2 stats, copies your weapon loadout, and clears its Workshop subscriptions. Each step can be turned off; right-click → **CS2 → Check account** refreshes stats any time.
-- **CS2 at a glance** — Prime, CS2 level, Premier and Wingman rank, competitive cooldown (including permanent CS2 bans), and profile medals in the card tooltip.
-- **Organized roster** — color tags, instant search, and filters for Prime/Premier, cooldowns, bans and untagged accounts.
-- **Status on every card** — Steam level, online state, VAC/game/trade bans, a live cooldown bar, and the account's CS2 friend code.
-- **CS2 config cloning** — copy binds, crosshair, sensitivity, video settings and the weapon loadout from a source account (marked with a ★) to the rest, and they stay put.
-- **Cooldown tracking** — countdowns on the card, plus a tray notification the moment one clears.
-- **Make it yours** — pick an accent color (presets or any custom color); the interface follows Windows' display scale on every monitor.
-- **Invisible sign-in** — every switch and check logs in as Invisible, and the window can be hidden from screen capture (Discord, OBS).
-- **Optional HWID spoofer** — installed on demand from Settings; it is **not** bundled with the app.
+- **One-click switching** — double-click a card or press `Alt`+`Enter`.
+- **Add accounts three ways** — paste a token, bulk-import a list, or pick up the sessions Steam already remembers.
+- **Import from TcNo Account Switcher** — Settings → Migration shows every account TcNo knows, restores the ones Steam still has a session for (no new sign-in), carries over TcNo's notes and avatars, and never changes TcNo's data.
+- **Account check** — one invisible sign-in reads CS2 stats (Prime, level, Premier, Wingman, cooldown), copies your weapon loadout and clears Workshop subscriptions. Each step can be turned off.
+- **All CS2 medals** — service medals, operation and Premier coins, pins and trophies from the profile *and* the inventory, confirmed against a public item catalog (nothing is guessed).
+- **CS2 at a glance** — rank badges, cooldown countdowns, bans, friend code and notes on every card.
+- **CS2 config cloning** — binds, crosshair, video settings and loadout from a source account.
+- **Dark violet design** — pick any accent colour; follows Windows' display scale on every monitor; can hide from screen capture.
 
 ## Privacy & safety
 
-**WareStore stores no passwords and has no server of its own.** Your refresh tokens are only ever sent to Steam itself. They're encrypted at rest with Windows DPAPI by default, or AES-256-GCM behind an optional master password with a recovery code. Saves are crash-safe, so a crash or power loss mid-write can't leave you with a corrupted vault.
+- **No passwords, no server of its own.** Sessions only ever go to Steam. The vault is encrypted with Windows DPAPI, or AES-256-GCM behind an optional master password with a recovery code.
+- **Crash-safe storage.** Every file is written atomically; the vault, settings and metadata keep a last-good `.bak` that is used automatically if the main file is ever damaged; a vault that can't be read is never overwritten.
+- **Backups of Steam's files.** Before Muezza first changes `loginusers.vdf`, `config.vdf`, `local.vdf` or an account's `localconfig.vdf` / `sharedconfig.vdf` in a session, a copy goes to `%APPDATA%\Muezza Account Manager\backups\steam` (newest 10 per file).
+- **Redacted logs.** Tokens, API keys and session cookies are masked in the log panel and log file.
 
-Network calls go to Steam and GitHub only: checking for updates, public profile data from Steam's API if you add a free API key, the account check (an invisible sign-in to Steam's servers with the account's own token), and medal names and images from a public dataset. The account check only changes an account when you leave those steps on: it sets the weapon loadout and unsubscribes Workshop items. To switch accounts WareStore reads and writes Steam's own login files and restarts Steam, all locally. Cleanups and deletions always show you exactly what they'll remove first.
+Network calls go to Steam, GitHub (the medal catalog and its images) and nothing else. Update checks are off until Muezza has its own update feed.
 
-## Getting started
+## Coming from WareStore
 
-1. **Add an account** — paste a token in the top bar and press **Login**.
-2. **Switch** — double-click any card.
-3. **Light up the badges** *(optional)* — add a free [Steam Web API key](https://steamcommunity.com/dev/apikey) in Settings for ban and level info.
-4. **Lock it down** *(optional)* — set a master password in Settings; you'll get a one-time recovery code.
+On first start Muezza **copies** `%APPDATA%\SteamLoginTool_CLI` to `%APPDATA%\Muezza Account Manager` (checked file by file) and leaves the original folder untouched as a backup. Your vault, master password, settings and account data keep working; WareStore's default red accent becomes violet once (a colour you picked yourself stays).
 
-Tokens can be `username----eyJ…` or a bare `eyJ…`. For many at once, use **Settings → Bulk Import**, one per line.
+## Running from source
 
-## The rest of the toolkit
-
-| Tool | What it's for |
-| --- | --- |
-| [Steam-JWT-Tool](https://github.com/bet3rd/Steam-JWT-Tool) | Open-source, login only — same login logic as WareStore. |
-| [Cache Extract Tool](https://bet3rd.github.io/cache-extract) | Only got an `.exe` instead of a token? Recover it in your browser. |
-| [steam_hwid_spoofer](https://github.com/bet3rd/steam_hwid_spoofer) | The standalone HWID spoofer. |
-
-Also mirrored on [GitLab](https://gitlab.com/bet3rd) in case GitHub acts up.
-
-## Building from source
+Requires Windows 10/11 and [uv](https://docs.astral.sh/uv/).
 
 ```bat
-git clone https://github.com/bet3rd/warestore.git
-cd warestore
 uv sync
-uv run warestore
+uv run muezza
 ```
 
-Build the installer with `scripts\build.bat` (requires Inno Setup 6). See **[CONTRIBUTING.md](CONTRIBUTING.md)** for the full developer guide and project layout.
-
-## Credits
-
-| Credit | For |
-| --- | --- |
-| Killa ([@KillaBoi](https://github.com/KillaBoi)) | Guidance with the CS2 Game Coordinator. |
-| [nfatool](https://github.com/fakearchie/nfatool) by fakearchie | The approach behind the account check: copying CS2 loadouts, reading stats, and clearing Workshop subscriptions through the Game Coordinator. |
-| [CSGO-API](https://github.com/ByMykel/CSGO-API) by ByMykel | Names and images for the CS2 medals in the account tooltip. |
-| [DiceBear](https://www.dicebear.com/) | The demo avatars in the screenshot. |
+Or double-click **`Muezza starten.bat`** (asks for admin rights, which switching needs). Tests: `uv run pytest`. Installer: `scripts\build.bat` (needs Inno Setup 6).
 
 ## License
 
-WareStore Account Manager is licensed under the **[GPL-3.0-or-later](LICENSE)** — use it, study it, share it, modify it; distributed forks stay open under the same license. Contributions welcome.
+GPL-3.0-or-later — see [LICENSE](LICENSE). Copyright © 2026 bet3rd (WareStore) and muezza (modifications).
 
----
-
-<sub>Not affiliated with, endorsed by, or sponsored by Valve Corporation. Steam and Counter-Strike are trademarks of Valve Corporation. © 2026 bet3rd</sub>
+<sub>Not affiliated with, endorsed by, or sponsored by Valve Corporation. Steam and Counter-Strike are trademarks of Valve Corporation.</sub>

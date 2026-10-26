@@ -6,8 +6,8 @@ import pytest
 from PyQt5.QtCore import QSharedMemory
 from PyQt5.QtWidgets import QApplication
 
-from warestore.presentation.account_manager.support import single_instance
-from warestore.presentation.account_manager.support.single_instance import (
+from muezza.presentation.account_manager.support import single_instance
+from muezza.presentation.account_manager.support.single_instance import (
     acquire_single_instance_lock,
 )
 

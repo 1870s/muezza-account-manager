@@ -1,4 +1,4 @@
-from warestore.infrastructure.steam.gcpd_parser import (
+from muezza.infrastructure.steam.gcpd_parser import (
     COOLDOWN_PERMANENT,
     looks_like_gcpd_page,
     looks_like_login_page,
@@ -78,7 +78,7 @@ def test_page_signatures():
 
 
 def test_parse_profile_rank():
-    from warestore.infrastructure.steam.gcpd_parser import parse_profile_rank
+    from muezza.infrastructure.steam.gcpd_parser import parse_profile_rank
 
     html = ('<div class="generic_kv_line">Last known IP address: 1.2.3.4</div>'
             '<div class="generic_kv_line">CS:GO Profile Rank: 33</div>')
@@ -97,7 +97,7 @@ def test_last_match_only_table_is_not_read_as_wins():
 
 
 def test_parse_service_medal():
-    from warestore.infrastructure.steam.gcpd_parser import parse_service_medal
+    from muezza.infrastructure.steam.gcpd_parser import parse_service_medal
 
     assert parse_service_medal('<div class="generic_kv_line">Earned a Service Medal: Yes</div>') == 1
     assert parse_service_medal('<div class="generic_kv_line">Earned a Service Medal: No</div>') == 0

@@ -5,12 +5,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PyQt5.QtWidgets import QApplication
 
-from warestore.application.account_manager.account_check import (
+from muezza.application.account_manager.account_check import (
     CheckResult,
     CheckSteps,
     SourceLoadout,
 )
-from warestore.presentation.account_manager.features.login.switch_worker import SwitchWorker
+from muezza.presentation.account_manager.features.login.switch_worker import SwitchWorker
 
 TARGET_SID = "76561198000000002"
 RAW_TOKEN = "alice----eyJ"
@@ -165,7 +165,7 @@ def test_a_rejected_token_is_flagged_for_the_prompt():
 def _login_coord(keep: bool):
     from types import SimpleNamespace
 
-    from warestore.presentation.account_manager.features.login.coordinator import LoginCoordinator
+    from muezza.presentation.account_manager.features.login.coordinator import LoginCoordinator
 
     coord = LoginCoordinator.__new__(LoginCoordinator)
     coord._worker = SimpleNamespace(token_rejected=True, token=RAW_TOKEN,

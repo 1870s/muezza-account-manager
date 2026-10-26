@@ -1,6 +1,6 @@
 import pytest
 
-from warestore.presentation.account_manager.ui.theme.accent import (
+from muezza.presentation.account_manager.ui.theme.accent import (
     ACCENT_PRESETS,
     DEFAULT_ACCENT,
     accent_shades,
@@ -9,19 +9,15 @@ from warestore.presentation.account_manager.ui.theme.accent import (
 )
 
 
-def test_default_accent_keeps_the_hand_tuned_red():
+def test_default_accent_is_the_hand_tuned_muezza_violet():
     s = accent_shades(DEFAULT_ACCENT)
-    assert s.base == "#880808"
-    assert s.hover == "#a00a0a"
-    assert s.pressed == "#660606"
-    assert s.disabled_bg == "#3a1616"
-    assert s.disabled_text == "#6a3030"
-    assert s.border == "#aa1010"
-    assert s.bright == "#cc4444"
-    assert s.bright_hover == "#e46060"
-    assert s.sel_bg == "#261a1a"
-    assert s.sel_border == "#cc1111"
+    assert DEFAULT_ACCENT == "#8b5cf6"
+    assert s.base == "#8b5cf6"
+    assert s.bright == "#a78bfa"
+    assert s.bright_hover == "#c4b5fd"
+    assert s.sel_border == "#8b5cf6"
     assert s.on_accent == "#ffffff"
+    assert s.deep and s.soft.startswith("rgba(")
 
 
 def test_presets_start_with_the_default():
@@ -32,8 +28,11 @@ def test_presets_start_with_the_default():
 @pytest.mark.parametrize("_name,hx", ACCENT_PRESETS)
 def test_every_preset_derives_valid_shades(_name, hx):
     s = accent_shades(hx)
-    for value in vars(s).values():
-        assert value.startswith("#") and len(value) == 7
+    for name, value in vars(s).items():
+        if name == "soft":
+            assert value.startswith("rgba(") and value.endswith(")")
+        else:
+            assert value.startswith("#") and len(value) == 7, name
 
 
 def test_derived_shades_order_by_lightness():
@@ -78,7 +77,7 @@ def test_normalize_accent(raw, expected):
 def test_render_qss_substitutes_tokens():
     template = "QPushButton { background: @accent; color: @on-accent; }\nQ:hover { background: @accent-hover; }"
     out = render_qss(template, accent_shades(DEFAULT_ACCENT))
-    assert out == "QPushButton { background: #880808; color: #ffffff; }\nQ:hover { background: #a00a0a; }"
+    assert out == "QPushButton { background: #8b5cf6; color: #ffffff; }\nQ:hover { background: #9a70f8; }"
 
 
 def test_render_qss_rejects_unknown_tokens():
@@ -87,8 +86,43 @@ def test_render_qss_rejects_unknown_tokens():
 
 
 def test_shipped_qss_has_no_hardcoded_accent_left():
-    from warestore.presentation.account_manager.ui.theme.styles import QSS_TEMPLATE
+    from muezza.presentation.account_manager.ui.theme.styles import QSS_TEMPLATE
 
-    for old in ("#880808", "#a00a0a", "#660606", "#3a1616", "#6a3030", "#aa1010"):
+    for old in ("#880808", "#a00a0a", "#660606", "#3a1616", "#6a3030", "#aa1010", "#8b5cf6"):
         assert old not in QSS_TEMPLATE.lower()
     assert "@accent" in QSS_TEMPLATE
+
+
+@pytest.mark.parametrize("_name,hx", ACCENT_PRESETS)
+def test_shipped_qss_renders_completely_for_every_preset(_name, hx):
+    from muezza.presentation.account_manager.ui.theme.styles import QSS_TEMPLATE
+
+    out = render_qss(QSS_TEMPLATE, accent_shades(hx))  # KeyError on any unknown token
+    assert "@" not in out and "{{qss_dir}}" not in out
+
+
+def test_shipped_qss_icons_exist():
+    import re
+    from pathlib import Path
+
+    from muezza.presentation.account_manager.ui.theme.styles import QSS_TEMPLATE
+
+    urls = re.findall(r"url\(([^)]+)\)", QSS_TEMPLATE)
+    assert urls and all(Path(u).exists() for u in urls)
+
+
+def test_warestore_red_becomes_violet_once():
+    from muezza.presentation.account_manager.ui.theme.accent import migrate_accent
+
+    settings = {"accent_color": "#880808"}
+    assert migrate_accent(settings) is True and settings["accent_color"] == DEFAULT_ACCENT
+    settings["accent_color"] = "#880808"  # picked again on purpose later
+    assert migrate_accent(settings) is False and settings["accent_color"] == "#880808"
+
+
+def test_a_chosen_accent_survives_the_migration():
+    from muezza.presentation.account_manager.ui.theme.accent import migrate_accent
+
+    settings = {"accent_color": "#14a8a0"}
+    migrate_accent(settings)
+    assert settings["accent_color"] == "#14a8a0"

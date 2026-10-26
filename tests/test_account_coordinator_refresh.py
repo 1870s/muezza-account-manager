@@ -4,7 +4,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from types import SimpleNamespace
 
-from warestore.presentation.account_manager.features.accounts.coordinator import (
+from muezza.presentation.account_manager.features.accounts.coordinator import (
     AccountCoordinator,
 )
 

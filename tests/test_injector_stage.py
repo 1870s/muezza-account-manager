@@ -3,7 +3,7 @@ per-user dir on demand."""
 
 import pytest
 
-from warestore.infrastructure.steam import injector_stage
+from muezza.infrastructure.steam import injector_stage
 
 
 def test_injector_path_under_data_dir(monkeypatch, tmp_path):

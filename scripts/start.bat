@@ -2,9 +2,9 @@
 setlocal
 cd /d "%~dp0.."
 
-set "EXE=%CD%\dist\WareStore.exe"
+set "EXE=%CD%\dist\Muezza.exe"
 if not exist "%EXE%" (
-  echo [!] WareStore.exe not found — run scripts\build.bat first.
+  echo [!] Muezza.exe not found — run scripts\build.bat first.
   echo.
   pause
   exit /b 1

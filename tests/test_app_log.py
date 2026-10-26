@@ -1,6 +1,6 @@
 import threading
 
-from warestore.presentation.account_manager.support.app_log import AppLog
+from muezza.presentation.account_manager.support.app_log import AppLog
 
 
 def test_version_moves_on_append_and_clear_only():

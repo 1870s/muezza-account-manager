@@ -5,8 +5,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PyQt5.QtWidgets import QApplication, QMenu
 
-from warestore.application.account_manager.view_models import AccountCardMenuState
-from warestore.presentation.account_manager.ui.accounts import account_card_menu
+from muezza.application.account_manager.view_models import AccountCardMenuState
+from muezza.presentation.account_manager.ui.accounts import account_card_menu
 
 
 @pytest.fixture(scope="module")

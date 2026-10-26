@@ -1,4 +1,4 @@
-from warestore.domain.accounts.cs2_tier import (
+from muezza.domain.accounts.cs2_tier import (
     NON_PRIME,
     PREMIER,
     PRIME,

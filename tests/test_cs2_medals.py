@@ -1,14 +1,16 @@
 import json
 import os
 
-from warestore.infrastructure.steam.cs2_medals import MedalCatalog
+from muezza.infrastructure.steam.cs2_medals import MedalCatalog
 
 DAY = 86_400
 RAW = [
     {"id": "collectible-874", "def_index": "874", "name": "5 Year Veteran Coin",
      "image": "https://cdn.example/coin"},
     {"id": "collectible-4951", "def_index": 4951, "name": "2025 Service Medal",
-     "image": "https://cdn.example/medal"},
+     "image": "https://cdn.example/medal", "type": "Service Medal"},
+    {"id": "collectible-4957", "def_index": 4957, "name": "Shanghai 2024 Viewer Pass",
+     "image": "https://cdn.example/pass", "type": "Tournament Pass"},
     {"id": "collectible-x", "name": "no def index", "image": "https://cdn.example/x"},
 ]
 
@@ -92,4 +94,59 @@ def test_catalog_is_stored_compact(tmp_path):
     cat, _ = _catalog(tmp_path, net)
     cat.ensure([874])
     stored = json.load(open(os.path.join(str(tmp_path), "catalog.json"), encoding="utf-8"))
-    assert stored["items"]["874"] == {"name": "5 Year Veteran Coin", "image": "https://cdn.example/coin"}
+    assert stored["v"] == 2
+    assert stored["items"]["874"] == {
+        "name": "5 Year Veteran Coin", "image": "https://cdn.example/coin", "type": "",
+    }
+    assert stored["items"]["4951"]["type"] == "Service Medal"
+
+
+def test_medals_among_keeps_only_catalog_medals_in_order(tmp_path):
+    net = Net()
+    cat, _ = _catalog(tmp_path, net)
+    # 7 = a weapon, 4957 = a viewer pass, 99999 = unknown: none of them is a medal.
+    assert cat.medals_among([4951, 7, 874, 4957, 99999]) == [4951, 874]
+
+
+def test_medals_among_is_none_when_no_typed_catalog_exists(tmp_path):
+    def boom(*_a):
+        raise OSError("offline")
+
+    cat = MedalCatalog(str(tmp_path), fetch=boom, download=boom, now=lambda: 0)
+    assert cat.medals_among([874, 7]) is None
+
+
+def test_a_v1_catalog_still_names_medals_but_is_refreshed_for_types(tmp_path):
+    with open(os.path.join(str(tmp_path), "catalog.json"), "w", encoding="utf-8") as f:
+        json.dump({"fetched": 1_000_000, "items": {"874": {"name": "5 Year Veteran Coin", "image": ""}}}, f)
+    net = Net()
+    cat, _ = _catalog(tmp_path, net, now=1_000_100)
+    assert cat.name(874) == "5 Year Veteran Coin"  # cache-only read, no fetch
+    assert net.catalog_fetches == 0
+    assert cat.medals_among([874, 7]) == [874]
+    assert net.catalog_fetches == 1
+
+
+def test_a_failed_refresh_keeps_the_old_catalog_and_still_caches_icons(tmp_path):
+    net = Net()
+    cat, clock = _catalog(tmp_path, net)
+    cat.ensure([874])
+    clock["now"] += 8 * DAY  # stale: a refresh is due
+
+    def offline(_url):
+        raise OSError("offline")
+
+    cat._fetch = offline
+    cat.ensure([4951])
+    assert cat.name(4951) == "2025 Service Medal"
+    assert cat.icon_path(4951) is not None
+
+
+def test_an_empty_catalog_reply_never_replaces_a_good_one(tmp_path):
+    net = Net()
+    cat, clock = _catalog(tmp_path, net)
+    cat.ensure([874])
+    clock["now"] += 8 * DAY
+    cat._fetch = lambda _url: []
+    cat.ensure([874])
+    assert cat.name(874) == "5 Year Veteran Coin"

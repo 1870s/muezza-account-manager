@@ -1,4 +1,4 @@
-from warestore.presentation.account_manager.support.dpi import (
+from muezza.presentation.account_manager.support.dpi import (
     MIGRATED_KEY,
     migrate_interface_scale,
     scale_factor_env,

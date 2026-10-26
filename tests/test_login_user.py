@@ -1,4 +1,4 @@
-from warestore.domain.steam.models import LoginUser
+from muezza.domain.steam.models import LoginUser
 
 
 def test_login_user_to_dict():

@@ -5,13 +5,13 @@ import json
 import os
 from types import SimpleNamespace
 
-from warestore.application.account_manager.controller import AccountManagerController
-from warestore.domain.accounts.models import AccountRecord
-from warestore.domain.accounts.services.token_parser import TokenParser
-from warestore.domain.auth.jwt_service import SteamJwtService
-from warestore.infrastructure.steam.cs2_cloud_gateway import Cs2CloudGateway
-from warestore.infrastructure.steam.cs2_config_gateway import Cs2ConfigGateway
-from warestore.infrastructure.steam.persona_gateway import PersonaGateway
+from muezza.application.account_manager.controller import AccountManagerController
+from muezza.domain.accounts.models import AccountRecord
+from muezza.domain.accounts.services.token_parser import TokenParser
+from muezza.domain.auth.jwt_service import SteamJwtService
+from muezza.infrastructure.steam.cs2_cloud_gateway import Cs2CloudGateway
+from muezza.infrastructure.steam.cs2_config_gateway import Cs2ConfigGateway
+from muezza.infrastructure.steam.persona_gateway import PersonaGateway
 
 SRC_SID = "76561198000000001"
 DST_SID = "76561198000000002"

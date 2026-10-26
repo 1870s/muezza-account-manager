@@ -1,4 +1,4 @@
-from warestore.infrastructure.persistence.settings_repository import SettingsRepository
+from muezza.infrastructure.persistence.settings_repository import SettingsRepository
 
 
 def test_account_check_defaults_are_on(tmp_path):

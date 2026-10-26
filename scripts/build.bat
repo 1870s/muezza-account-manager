@@ -3,13 +3,13 @@ setlocal EnableExtensions
 cd /d "%~dp0.."
 
 set "ROOT=%CD%"
-set "ICON=%ROOT%\assets\warestore.ico"
+set "ICON=%ROOT%\assets\muezza.ico"
 set "OUT=%ROOT%\dist"
-set "ENTRY=%ROOT%\src\warestore\presentation\account_manager\main.py"
+set "ENTRY=%ROOT%\src\muezza\presentation\account_manager\main.py"
 set "RC=0"
 
 echo [*] Ensuring app icon exists...
-uv run python -c "from warestore.presentation.account_manager.ui.theme import ensure_app_icon_file; ensure_app_icon_file()"
+uv run python -c "from muezza.presentation.account_manager.ui.theme import ensure_app_icon_file; ensure_app_icon_file()"
 if errorlevel 1 set "RC=1" & goto end
 
 echo [*] Syncing dev dependencies...
@@ -18,24 +18,24 @@ if errorlevel 1 set "RC=1" & goto end
 
 echo [*] Cleaning previous build artifacts...
 if exist "%ROOT%\build" rmdir /s /q "%ROOT%\build"
-if exist "%OUT%\WareStore.exe" del /f /q "%OUT%\WareStore.exe"
-if exist "%OUT%\WareStoreSetup.exe" del /f /q "%OUT%\WareStoreSetup.exe"
+if exist "%OUT%\Muezza.exe" del /f /q "%OUT%\Muezza.exe"
+if exist "%OUT%\MuezzaSetup.exe" del /f /q "%OUT%\MuezzaSetup.exe"
 if exist "%OUT%\exe" rmdir /s /q "%OUT%\exe"
-if exist "%OUT%\WareStore" rmdir /s /q "%OUT%\WareStore"
+if exist "%OUT%\Muezza" rmdir /s /q "%OUT%\Muezza"
 
 echo [*] Building app folder (onedir)...
 uv run pyinstaller ^
   --noconfirm ^
   --distpath "%OUT%" ^
   --workpath "%ROOT%\build\pyi-work" ^
-  "%ROOT%\warestore.spec"
+  "%ROOT%\muezza.spec"
 if errorlevel 1 set "RC=1" & goto end
 
 echo [*] Removing build dir...
 if exist "%ROOT%\build" rmdir /s /q "%ROOT%\build"
 
-if not exist "%OUT%\WareStore\WareStore.exe" (
-  echo [!] Build failed — WareStore\WareStore.exe not found.
+if not exist "%OUT%\Muezza\Muezza.exe" (
+  echo [!] Build failed — Muezza\Muezza.exe not found.
   set "RC=1" & goto end
 )
 
@@ -46,24 +46,24 @@ if not defined ISCC if exist "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" set "IS
 if not defined ISCC if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC=%ProgramFiles%\Inno Setup 6\ISCC.exe"
 if not defined ISCC (
   echo [!] ISCC.exe not found. Install Inno Setup 6: winget install JRSoftware.InnoSetup
-  echo [!] The onedir folder is at %OUT%\WareStore — installer not built.
+  echo [!] The onedir folder is at %OUT%\Muezza — installer not built.
   set "RC=1" & goto end
 )
 
 echo [*] Reading app version...
 set "APPVER="
-for /f "usebackq delims=" %%V in (`uv run python -c "from warestore import __version__; print(__version__)"`) do set "APPVER=%%V"
+for /f "usebackq delims=" %%V in (`uv run python -c "from muezza import __version__; print(__version__)"`) do set "APPVER=%%V"
 if not defined APPVER set "APPVER=0.0"
 
 echo [*] Compiling installer (v%APPVER%)...
-"%ISCC%" /DMyAppVersion=%APPVER% "%ROOT%\installer\warestore.iss"
+"%ISCC%" /DMyAppVersion=%APPVER% "%ROOT%\installer\muezza.iss"
 if errorlevel 1 set "RC=1" & goto end
 
 echo.
-if exist "%OUT%\WareStoreSetup.exe" (
-  echo Built: %OUT%\WareStoreSetup.exe  ^(installs to Program Files\WareStore^)
+if exist "%OUT%\MuezzaSetup.exe" (
+  echo Built: %OUT%\MuezzaSetup.exe  ^(installs to Program Files\Muezza^)
 ) else (
-  echo [!] Installer compile failed — WareStoreSetup.exe not found.
+  echo [!] Installer compile failed — MuezzaSetup.exe not found.
   set "RC=1"
 )
 

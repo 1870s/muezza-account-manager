@@ -2,15 +2,15 @@ import logging
 
 import pytest
 
-from warestore.application.account_manager.account_check import (
+from muezza.application.account_manager.account_check import (
     AccountCheckService,
     CheckSteps,
     SourceLoadout,
 )
-from warestore.infrastructure.steam import cs2_gc_proto as gp
-from warestore.infrastructure.steam.cs2_cm_mint import TokenRejectedError
-from warestore.infrastructure.steam.cs2_session import AccountInUseError, GcUnavailableError
-from warestore.infrastructure.steam.gcpd_parser import COOLDOWN_PERMANENT, Cs2Rank
+from muezza.infrastructure.steam import cs2_gc_proto as gp
+from muezza.infrastructure.steam.cs2_cm_mint import TokenRejectedError
+from muezza.infrastructure.steam.cs2_session import AccountInUseError, GcUnavailableError
+from muezza.infrastructure.steam.gcpd_parser import COOLDOWN_PERMANENT, Cs2Rank
 
 TARGET = "76561198000000002"
 SOURCE = "76561198000000001"
@@ -20,6 +20,12 @@ LOADOUT = gp.resolve_loadout({(gp.TEAM_T, 4): 64})
 class FakeMeta:
     def __init__(self):
         self.calls = []
+        self.saved_medals = []
+
+    def get(self, steam_id):
+        from muezza.domain.accounts.models import AccountRecord
+
+        return AccountRecord(medals=list(self.saved_medals))
 
     def set_account_check(self, steam_id, **kw):
         self.calls.append((steam_id, kw))
@@ -84,6 +90,12 @@ class FakeSession:
 
     def read_loadout(self):
         return self._step("read_loadout", LOADOUT)
+
+    def inventory_def_indexes(self):
+        # Not recorded in ``calls``: the step-order assertions predate it.
+        if isinstance(self.script.get("inventory"), Exception):
+            raise self.script["inventory"]
+        return self.script.get("inventory", [])
 
 
 @pytest.fixture
@@ -348,7 +360,7 @@ def test_unexpected_error_marks_remaining_steps_failed_and_saves_nothing(svc):
 
 def test_one_info_line_per_check(svc, caplog):
     service, _ = svc
-    caplog.set_level(logging.INFO, logger="warestore")
+    caplog.set_level(logging.INFO, logger="muezza")
     service.check(TARGET, CheckSteps(), _source())
     lines = [r.getMessage() for r in caplog.records if r.levelno >= logging.INFO]
     assert len(lines) == 1, lines
@@ -359,7 +371,7 @@ def test_one_info_line_per_check(svc, caplog):
 
 def test_logs_never_leak_the_token_even_at_debug(svc, caplog):
     service, _ = svc
-    caplog.set_level(logging.DEBUG, logger="warestore")
+    caplog.set_level(logging.DEBUG, logger="muezza")
     token = "tok-" + TARGET  # matches the svc fixture's token_for
     service.check(TARGET, CheckSteps(), _source())
     text = "\n".join(r.getMessage() for r in caplog.records)
@@ -566,7 +578,7 @@ def test_service_medal_not_fetched_when_it_cannot_matter(svc):
 
 
 def test_rate_limited_sign_in_is_flagged_and_saves_nothing(svc):
-    from warestore.infrastructure.steam.cs2_cm_mint import RateLimitedError
+    from muezza.infrastructure.steam.cs2_cm_mint import RateLimitedError
 
     service, meta = svc
     FakeSession.script = {"enter": RateLimitedError("RateLimitExceeded")}
@@ -577,7 +589,7 @@ def test_rate_limited_sign_in_is_flagged_and_saves_nothing(svc):
 
 
 def test_rate_limited_web_fallback_is_flagged(svc):
-    from warestore.infrastructure.steam.cs2_cm_mint import RateLimitedError
+    from muezza.infrastructure.steam.cs2_cm_mint import RateLimitedError
 
     service, meta = svc
     FakeSession.script = {"enter": AccountInUseError("playing on another device"),
@@ -614,3 +626,50 @@ def test_check_can_use_a_token_that_is_not_saved_yet(svc):
     result = service.check(TARGET, CheckSteps(loadout=False, workshop=False), _source(), token="pasted-token")
     assert FakeSession.last.token == "pasted-token"
     assert result.outcomes["stats"].status == "ok"
+
+
+def _medal_profile(*medals):
+    return gp.GcProfile(level=12, premier_rating=-1, premier_wins=-1, medals=tuple(medals))
+
+
+def test_inventory_medals_follow_the_displayed_ones(svc):
+    service, meta = svc
+    service._medal_filter = lambda ids: [i for i in ids if i in (874, 4951, 6001)]
+    FakeSession.script = {"profile": _medal_profile(4951), "inventory": [7, 874, 4951, 6001, 1209]}
+    result = service.check(TARGET, CheckSteps(loadout=False, workshop=False), _source())
+    assert result.medals == (4951, 874, 6001)
+    assert meta.calls[-1][1]["medals"] == [4951, 874, 6001]
+
+
+def test_inventory_medals_are_saved_even_without_a_profile_reply(svc):
+    service, meta = svc
+    service._medal_filter = lambda ids: [i for i in ids if i == 874]
+    FakeSession.script = {"profile": None, "inventory": [7, 874]}
+    service.check(TARGET, CheckSteps(loadout=False, workshop=False), _source())
+    assert meta.calls[-1][1]["medals"] == [874]
+
+
+def test_without_the_catalog_only_known_medals_still_in_the_inventory_stay(svc):
+    service, meta = svc
+    meta.saved_medals = [874, 6001]  # confirmed by an earlier check
+    service._medal_filter = lambda ids: None  # catalog unreachable
+    FakeSession.script = {"profile": _medal_profile(4951), "inventory": [7, 874, 4951]}
+    service.check(TARGET, CheckSteps(loadout=False, workshop=False), _source())
+    # 6001 left the inventory and 7 was never confirmed: neither is shown.
+    assert meta.calls[-1][1]["medals"] == [4951, 874]
+
+
+def test_no_profile_and_no_confirmed_inventory_keeps_the_saved_medals(svc):
+    service, meta = svc
+    service._medal_filter = lambda ids: None
+    FakeSession.script = {"profile": None, "inventory": []}
+    service.check(TARGET, CheckSteps(loadout=False, workshop=False), _source())
+    assert "medals" not in meta.calls[-1][1]
+
+
+def test_an_unreadable_inventory_still_saves_the_profile_medals(svc):
+    service, meta = svc
+    service._medal_filter = lambda ids: ids
+    FakeSession.script = {"profile": _medal_profile(874), "inventory": ValueError("bad")}
+    service.check(TARGET, CheckSteps(loadout=False, workshop=False), _source())
+    assert meta.calls[-1][1]["medals"] == [874]

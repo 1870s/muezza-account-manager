@@ -1,15 +1,15 @@
 #!/usr/bin/env python
-"""Cut a public WareStore release and regenerate version.json in one step.
+"""Cut a public Muezza release and regenerate version.json in one step.
 
-The app's ``warestore.__version__`` is the single source of truth. This script:
+The app's ``muezza.__version__`` is the single source of truth. This script:
 
   1. reads that version,
-  2. (optionally) builds ``dist/WareStoreSetup.exe`` via scripts/build.bat,
+  2. (optionally) builds ``dist/MuezzaSetup.exe`` via scripts/build.bat,
   3. publishes a GitHub release on the public repo with the installer attached
-     under the FIXED asset name ``WareStoreSetup.exe``,
+     under the FIXED asset name ``MuezzaSetup.exe``,
   4. rewrites ``version.json`` on that repo so ``latest_version`` == the app
      version and ``download_url`` points at the stable
-     ``releases/latest/download/WareStoreSetup.exe`` alias.
+     ``releases/latest/download/MuezzaSetup.exe`` alias.
 
 Because the asset name and download_url are constant, the two ways this used to
 break -- ``latest_version`` drifting from ``__version__`` (permanent "update
@@ -35,9 +35,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET_NAME = "WareStoreSetup.exe"
+ASSET_NAME = "MuezzaSetup.exe"
 ASSET_PATH = ROOT / "dist" / ASSET_NAME
-DEFAULT_REPO = "bet3rd/warestore"
+# Muezza has no default release repo: name yours with --repo owner/name.
+DEFAULT_REPO = ""
 
 
 def die(msg: str) -> None:
@@ -62,7 +63,7 @@ def run(cmd: list[str], *, capture: bool = False) -> str:
 
 def app_version() -> str:
     sys.path.insert(0, str(ROOT / "src"))
-    from warestore import __version__  # noqa: E402
+    from muezza import __version__  # noqa: E402
     return __version__
 
 
@@ -89,10 +90,10 @@ def current_manifest(repo: str) -> tuple[dict, str | None]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Publish a WareStore release + version.json.")
+    ap = argparse.ArgumentParser(description="Publish a Muezza release + version.json.")
     ap.add_argument("-c", "--changelog", default=None,
                     help="change_log text (default: auto-generate from commits since the last tag)")
-    ap.add_argument("--repo", default=DEFAULT_REPO, help=f"target repo (default {DEFAULT_REPO})")
+    ap.add_argument("--repo", default=DEFAULT_REPO, required=not DEFAULT_REPO, help="target repo, owner/name")
     ap.add_argument("--force-below", default=None,
                     help="force_update_below_version (default: keep existing)")
     ap.add_argument("--no-build", action="store_true", help="skip build; use existing installer")
@@ -151,7 +152,7 @@ def main() -> None:
              "--notes", changelog])
     else:
         run(["gh", "release", "create", tag, str(ASSET_PATH),
-             "--repo", args.repo, "--title", f"WareStore {version}",
+             "--repo", args.repo, "--title", f"Muezza {version}",
              "--notes", changelog])
 
     # 4. Commit version.json --------------------------------------------------

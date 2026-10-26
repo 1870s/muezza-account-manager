@@ -5,12 +5,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PyQt5.QtWidgets import QApplication
 
-from warestore.application.account_manager.account_check import (
+from muezza.application.account_manager.account_check import (
     CheckResult,
     CheckSteps,
     SourceLoadout,
 )
-from warestore.presentation.account_manager.features.accounts.account_check_worker import (
+from muezza.presentation.account_manager.features.accounts.account_check_worker import (
     AccountCheckQueue,
     AccountCheckWorker,
 )
@@ -165,7 +165,7 @@ def test_check_accounts_queues_cards_and_tracks_batch_progress():
     """check_accounts marks newly-enqueued cards "queued" and tracks batch
     progress; _on_check_started/_on_check_finished/_on_checks_drained drive the
     per-card state and the status-bar text."""
-    from warestore.presentation.account_manager.features.accounts.coordinator import (
+    from muezza.presentation.account_manager.features.accounts.coordinator import (
         AccountCoordinator,
     )
 
@@ -248,7 +248,7 @@ def test_check_accounts_queues_cards_and_tracks_batch_progress():
 
 
 def test_check_accounts_single_account_status_has_no_counter():
-    from warestore.presentation.account_manager.features.accounts.coordinator import (
+    from muezza.presentation.account_manager.features.accounts.coordinator import (
         AccountCoordinator,
     )
 
@@ -311,7 +311,7 @@ def test_queue_merges_two_limited_requests_for_the_same_account():
 
 
 def _menu_coord(settings_steps):
-    from warestore.presentation.account_manager.features.accounts.coordinator import (
+    from muezza.presentation.account_manager.features.accounts.coordinator import (
         AccountCoordinator,
     )
 
@@ -373,7 +373,7 @@ def test_checks_are_spaced_but_not_before_the_first():
 
 
 def test_coordinator_stops_the_queue_and_warns_on_a_rate_limit():
-    from warestore.presentation.account_manager.features.accounts.coordinator import (
+    from muezza.presentation.account_manager.features.accounts.coordinator import (
         AccountCoordinator,
     )
 

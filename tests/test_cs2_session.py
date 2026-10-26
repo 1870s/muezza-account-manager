@@ -5,10 +5,10 @@ from urllib.parse import quote
 
 import pytest
 
-from warestore.infrastructure.steam import cs2_gc_proto as gp
-from warestore.infrastructure.steam.cs2_cm_mint import TokenRejectedError
-from warestore.infrastructure.steam import cs2_session
-from warestore.infrastructure.steam.cs2_session import (
+from muezza.infrastructure.steam import cs2_gc_proto as gp
+from muezza.infrastructure.steam.cs2_cm_mint import TokenRejectedError
+from muezza.infrastructure.steam import cs2_session
+from muezza.infrastructure.steam.cs2_session import (
     AccountInUseError,
     Cs2Session,
     GcUnavailableError,

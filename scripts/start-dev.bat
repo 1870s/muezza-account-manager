@@ -18,8 +18,8 @@ if errorlevel 1 (
   goto end
 )
 
-echo [*] Starting WareStore (dev)...
-uv run warestore
+echo [*] Starting Muezza (dev)...
+uv run muezza
 if errorlevel 1 set "RC=1"
 
 :end

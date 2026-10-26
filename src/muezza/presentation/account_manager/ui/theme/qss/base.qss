@@ -1,0 +1,150 @@
+QMainWindow, QWidget#central {
+    background: transparent;
+}
+QWidget {
+    font-family: "Segoe UI";
+}
+QLabel {
+    color: @text;
+    background: transparent;
+}
+QLabel#title {
+    color: @text;
+    font-size: 15px;
+    font-weight: 600;
+}
+QLabel#title_version {
+    color: @text-muted;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border: 1px solid @border;
+    border-radius: 8px;
+}
+QLabel#section {
+    color: @text-muted;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+QLabel#info {
+    color: @text-dim;
+    font-size: 11px;
+    padding: 1px 2px;
+    min-height: 18px;
+}
+QLabel#token_err {
+    color: @danger;
+    font-size: 11px;
+    padding: 0 2px;
+}
+QLabel#warning {
+    color: @warning;
+    font-size: 11px;
+    padding: 1px 2px;
+    min-height: 18px;
+}
+QLabel#detail {
+    color: @text-dim;
+    font-size: 11px;
+    padding: 0 2px;
+    min-height: 16px;
+}
+QFrame#footer {
+    background: transparent;
+    border: none;
+}
+QFrame#selectionbar {
+    background: transparent;
+    border: none;
+}
+QFrame#statusbar {
+    background: transparent;
+    border: none;
+}
+QLineEdit {
+    background: @surface;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12px;
+    selection-background-color: @accent;
+    selection-color: @on-accent;
+}
+QLineEdit:hover {
+    border: 1px solid @border-strong;
+    background: @surface-hover;
+}
+QLineEdit:focus {
+    border: 1px solid @accent;
+    background: @surface-hover;
+}
+QLineEdit:disabled {
+    color: @text-faint;
+    background: @surface-alt;
+    border: 1px solid @separator;
+}
+QPushButton {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @accent, stop:1 @accent-deep);
+    color: @on-accent;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 0;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 32px;
+}
+QPushButton:hover    { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @accent-hover, stop:1 @accent); }
+QPushButton:pressed  { background: @accent-pressed; }
+QPushButton:disabled { background: @accent-disabled-bg; color: @accent-disabled-text; }
+QPushButton#secondary {
+    background: @surface;
+    color: @text-secondary;
+    border: 1px solid @border;
+    font-weight: normal;
+}
+QPushButton#secondary:hover    { background: @surface-hover; border: 1px solid @accent; color: @text; }
+QPushButton#secondary:pressed  { background: @surface-pressed; }
+QPushButton#secondary:disabled { background: @surface-alt; border: 1px solid @separator; color: @text-faint; }
+QPushButton#link {
+    background: transparent;
+    border: none;
+    color: @accent-bright;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0;
+    min-height: 0;
+}
+QPushButton#link:hover    { background: transparent; color: @accent-bright-hover; }
+QPushButton#link:disabled { background: transparent; color: @accent-disabled-text; }
+QScrollArea, QScrollArea > QWidget, QScrollArea > QWidget > QWidget {
+    background: transparent;
+    border: none;
+}
+QFrame#separator, QFrame#section_sep {
+    background: @separator;
+    border: none;
+    max-height: 1px;
+    min-height: 1px;
+}
+QFrame#login_strip {
+    background: transparent;
+    border: none;
+}
+QLineEdit#search {
+    padding: 5px 11px;
+    font-size: 12px;
+    min-height: 20px;
+    border-radius: 14px;
+}
+QLineEdit#token {
+    padding: 6px 11px;
+    font-size: 12px;
+    min-height: 20px;
+}
+QPushButton#compact {
+    min-height: 0;
+    padding: 0;
+    font-size: 11px;
+}

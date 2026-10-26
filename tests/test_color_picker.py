@@ -7,7 +7,7 @@ from PyQt5.QtCore import QPoint, Qt
 from PyQt5.QtGui import QMouseEvent
 from PyQt5.QtWidgets import QApplication
 
-from warestore.presentation.account_manager.ui.color_picker import ColorPickerPopover
+from muezza.presentation.account_manager.ui.color_picker import ColorPickerPopover
 
 
 @pytest.fixture(scope="module")

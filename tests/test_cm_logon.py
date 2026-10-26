@@ -6,7 +6,7 @@ import pytest
 import steam.client
 from steam.enums import EPersonaState, EResult
 
-from warestore.infrastructure.steam import cs2_cm_mint as mint
+from muezza.infrastructure.steam import cs2_cm_mint as mint
 
 SID = 76561198000000001
 

@@ -7,11 +7,11 @@ from PyQt5.QtCore import QAbstractAnimation
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import QApplication, QGraphicsOpacityEffect
 
-from warestore.application.account_manager.view_models import (
+from muezza.application.account_manager.view_models import (
     AccountCardMenuState,
     AccountCardViewState,
 )
-from warestore.presentation.account_manager.ui.accounts.account_card import AccountCard, format_ago
+from muezza.presentation.account_manager.ui.accounts.account_card import AccountCard, format_ago
 
 
 @pytest.fixture(scope="module")

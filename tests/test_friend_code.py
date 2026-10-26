@@ -1,4 +1,4 @@
-from warestore.domain.accounts.friend_code import (
+from muezza.domain.accounts.friend_code import (
     cs2_friend_code,
     friend_code_for_steamid,
 )

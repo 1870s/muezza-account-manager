@@ -4,7 +4,7 @@ import os
 
 import vdf
 
-from warestore.infrastructure.steam.cs2_cloud_gateway import Cs2CloudGateway
+from muezza.infrastructure.steam.cs2_cloud_gateway import Cs2CloudGateway
 
 SID = "76561198000000002"
 

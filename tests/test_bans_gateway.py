@@ -1,7 +1,7 @@
 import json
 
-import warestore.infrastructure.steam.bans_gateway as bans_module
-from warestore.infrastructure.steam.bans_gateway import SteamBansGateway
+import muezza.infrastructure.steam.bans_gateway as bans_module
+from muezza.infrastructure.steam.bans_gateway import SteamBansGateway
 
 
 class _FakeResp:

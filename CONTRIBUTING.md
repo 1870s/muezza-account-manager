@@ -1,11 +1,11 @@
-# Contributing to WareStore
+# Contributing to Muezza
 
-Thanks for your interest in improving WareStore. It's licensed under
+Thanks for your interest in improving Muezza (a modified version of WareStore by bet3rd). It's licensed under
 **GPL-3.0-or-later**, and contributions are welcome under the same terms.
 
 ## Prerequisites
 
-- **Windows 10 or 11** (64-bit) — WareStore is Windows-only.
+- **Windows 10 or 11** (64-bit) — Muezza is Windows-only.
 - **[uv](https://docs.astral.sh/uv/)** — the package/venv manager. Install it with
   `scripts\install-uv.bat`, or follow the
   [uv install guide](https://docs.astral.sh/uv/getting-started/installation/).
@@ -16,13 +16,11 @@ Thanks for your interest in improving WareStore. It's licensed under
 ## Setup & run
 
 ```bat
-git clone https://github.com/bet3rd/warestore.git
-cd warestore
 uv sync            REM install dependencies into a local .venv
-uv run warestore   REM launch the app from source
+uv run muezza   REM launch the app from source
 ```
 
-> WareStore reads and writes Steam's files, registry keys, and processes, so run
+> Muezza reads and writes Steam's files, registry keys, and processes, so run
 > your terminal **as administrator** for full functionality when testing account
 > switching.
 
@@ -40,12 +38,12 @@ uv run pytest
 scripts\build.bat
 ```
 
-Produces `dist\WareStoreSetup.exe` (PyInstaller onedir → Inno Setup installer).
+Produces `dist\MuezzaSetup.exe` (PyInstaller onedir → Inno Setup installer).
 Requires Inno Setup 6 on your PATH or in its default install location.
 
 ## Project layout
 
-WareStore follows a layered / hexagonal architecture under `src/warestore/`:
+Muezza follows a layered / hexagonal architecture under `src/muezza/`:
 
 | Layer | What lives there |
 |---|---|

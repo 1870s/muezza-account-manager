@@ -1,0 +1,139 @@
+QDialog#muezza_dialog {
+    background: @bg;
+}
+QDialog#muezza_dialog QLabel#info {
+    color: @text-dim;
+    font-size: 12px;
+}
+QDialog#muezza_dialog QLabel#dialog_title {
+    color: @text;
+    font-size: 14px;
+    font-weight: 600;
+}
+QDialog#muezza_dialog QLabel#field_label {
+    color: @text-dim;
+    font-size: 11px;
+}
+QDialog#muezza_dialog QLabel#unit_label {
+    color: @text-muted;
+    font-size: 10px;
+}
+QComboBox {
+    background: @surface;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    min-height: 20px;
+}
+QComboBox:hover { border: 1px solid @border-strong; background: @surface-hover; }
+QComboBox:focus, QComboBox:on { border: 1px solid @accent; }
+QComboBox:disabled { color: @text-faint; background: @surface-alt; }
+QComboBox::drop-down {
+    border: none;
+    width: 24px;
+}
+QComboBox::down-arrow {
+    image: url({{qss_dir}}/chevron-down.svg);
+    width: 10px;
+    height: 10px;
+}
+QComboBox QAbstractItemView {
+    background: @surface;
+    color: @text;
+    border: 1px solid @border-strong;
+    border-radius: 8px;
+    padding: 4px;
+    selection-background-color: @accent-soft;
+    selection-color: @text;
+    outline: none;
+}
+QDoubleSpinBox, QSpinBox {
+    background: @surface;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 20px;
+}
+QDoubleSpinBox:hover, QSpinBox:hover { border: 1px solid @border-strong; }
+QDoubleSpinBox:focus, QSpinBox:focus { border: 1px solid @accent; }
+QPushButton#dialog_btn {
+    min-height: 0;
+    padding: 0;
+    font-size: 12px;
+}
+QListWidget {
+    background: @surface-alt;
+    color: @text-secondary;
+    border: 1px solid @border;
+    border-radius: 8px;
+    padding: 4px;
+    font-size: 12px;
+    outline: none;
+}
+QListWidget::item {
+    padding: 5px 6px;
+    border-radius: 6px;
+}
+QListWidget::item:hover { background: @accent-soft; color: @text; }
+QListWidget::item:disabled { color: @text-muted; }
+QListWidget::indicator {
+    width: 14px;
+    height: 14px;
+    border: 1px solid @border-strong;
+    border-radius: 4px;
+    background: @surface;
+}
+QListWidget::indicator:checked {
+    background: @accent;
+    border: 1px solid @accent-border;
+    image: url({{qss_dir}}/check.svg);
+}
+QRadioButton {
+    color: @text-secondary;
+    font-size: 12px;
+    spacing: 8px;
+}
+QRadioButton::indicator {
+    width: 14px;
+    height: 14px;
+    border: 1px solid @border-strong;
+    border-radius: 8px;
+    background: @surface;
+}
+QRadioButton::indicator:hover { border: 1px solid @accent; }
+QRadioButton::indicator:checked {
+    background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+                                stop:0 @on-accent, stop:0.32 @on-accent, stop:0.42 @accent, stop:1 @accent);
+    border: 1px solid @accent-border;
+}
+
+/* Native dialogs (QMessageBox / QInputDialog) aren't tagged #muezza_dialog,
+   so they'd inherit Fusion's light background without these rules. */
+QMessageBox, QInputDialog {
+    background: @bg;
+}
+QMessageBox QLabel, QInputDialog QLabel {
+    color: @text-secondary;
+    background: transparent;
+    font-size: 12px;
+}
+/* Standardize dialog button geometry: fixed vertical rhythm, symmetric
+   horizontal padding, and a min-width so the button box can't squish them. */
+QMessageBox QPushButton, QInputDialog QPushButton {
+    min-width: 88px;
+    min-height: 30px;
+    padding: 7px 18px;
+}
+
+QToolTip {
+    background: @surface;
+    color: @text;
+    border: 1px solid @border-strong;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11px;
+}

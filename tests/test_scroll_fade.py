@@ -6,7 +6,7 @@ import pytest
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QScrollArea, QWidget
 
-from warestore.presentation.account_manager.ui.scroll_fade import attach_bottom_fade
+from muezza.presentation.account_manager.ui.scroll_fade import attach_bottom_fade
 
 
 @pytest.fixture(scope="module")

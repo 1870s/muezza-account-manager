@@ -6,7 +6,7 @@ import pytest
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QDialog
 
-from warestore.presentation.account_manager.ui.dialogs import RejectedTokenDialog
+from muezza.presentation.account_manager.ui.dialogs import RejectedTokenDialog
 
 
 @pytest.fixture(scope="module")

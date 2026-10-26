@@ -2,8 +2,8 @@ import os
 
 import vdf
 
-from warestore.config.settings import STEAMID64_BASE
-from warestore.infrastructure.steam.persona_gateway import PersonaGateway
+from muezza.config.settings import STEAMID64_BASE
+from muezza.infrastructure.steam.persona_gateway import PersonaGateway
 
 STEAM_ID64 = "76561198000000001"
 STEAM_ID32 = str(int(STEAM_ID64) - STEAMID64_BASE)

@@ -2,7 +2,7 @@ import base64
 import json
 import time
 
-from warestore.domain.auth.jwt_service import SteamJwtService
+from muezza.domain.auth.jwt_service import SteamJwtService
 
 SERVICE = SteamJwtService()
 STEAM_ID = "76561198000000001"
@@ -41,7 +41,7 @@ def test_verify_steam_jwt_rejects_wrong_audience():
 
 
 def test_jwt_expiry_label_no_token_vs_expired():
-    from warestore.domain.auth.formatters import JWT_NO_TOKEN, format_jwt_expiry_label
+    from muezza.domain.auth.formatters import JWT_NO_TOKEN, format_jwt_expiry_label
 
     assert format_jwt_expiry_label(JWT_NO_TOKEN) == "No token"
     assert format_jwt_expiry_label(-1) == "JWT expired"
@@ -49,10 +49,10 @@ def test_jwt_expiry_label_no_token_vs_expired():
 
 
 def test_jwt_expiry_for_distinguishes_missing_token():
-    from warestore.application.account_manager.features.accounts.presenter import (
+    from muezza.application.account_manager.features.accounts.presenter import (
         AccountsPresenter,
     )
-    from warestore.domain.auth.formatters import JWT_NO_TOKEN
+    from muezza.domain.auth.formatters import JWT_NO_TOKEN
 
     class _Ctrl:
         def saved_token_entry(self, sid):
@@ -64,3 +64,12 @@ def test_jwt_expiry_for_distinguishes_missing_token():
     p = AccountsPresenter(_Ctrl())
     assert p.jwt_expiry_for("has") == -1              # expired token -> "JWT expired"
     assert p.jwt_expiry_for("none") == JWT_NO_TOKEN   # no token -> "No token"
+
+
+def test_payload_with_base64url_characters_decodes():
+    # "jti" chosen so the encoded payload contains '-' and '_' (base64url).
+    payload = {"sub": STEAM_ID, "iat": 1_700_000_000, "jti": "\xfb\xff\xfe>?"}
+    token = _fake_jwt(payload)
+    assert "-" in token.split(".")[1] or "_" in token.split(".")[1]
+    assert SERVICE.decode_steam_id(token) == STEAM_ID
+    assert SERVICE.issued_at(token) == 1_700_000_000

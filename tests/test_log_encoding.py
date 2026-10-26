@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from warestore.presentation.account_manager.main import (
+from muezza.presentation.account_manager.main import (
     _TeeStdout,
     _make_streams_unicode_safe,
 )
@@ -54,7 +54,7 @@ def test_logging_console_handler_arrow_safe():
     stream = _cp1252()
     stream.reconfigure(errors="backslashreplace")
     handler = logging.StreamHandler(stream)
-    logger = logging.getLogger("warestore._arrow_test")
+    logger = logging.getLogger("muezza._arrow_test")
     logger.handlers[:] = [handler]
     logger.setLevel(logging.INFO)
     logger.propagate = False

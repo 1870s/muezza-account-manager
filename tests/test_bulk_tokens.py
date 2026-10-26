@@ -1,4 +1,4 @@
-from warestore.application.account_manager.controller import AccountManagerController
+from muezza.application.account_manager.controller import AccountManagerController
 
 JWT_OK = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
 JWT_BAD = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIn0.sig"

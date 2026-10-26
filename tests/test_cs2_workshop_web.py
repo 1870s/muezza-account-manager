@@ -4,7 +4,7 @@ import urllib.error
 
 import pytest
 
-from warestore.infrastructure.steam.cs2_workshop_web import (
+from muezza.infrastructure.steam.cs2_workshop_web import (
     WorkshopSessionError,
     WorkshopWebClient,
     parse_subscription_page,

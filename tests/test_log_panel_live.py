@@ -7,8 +7,8 @@ import threading
 import pytest
 from PyQt5.QtWidgets import QApplication, QWidget
 
-from warestore.presentation.account_manager.support.app_log import app_log
-from warestore.presentation.account_manager.ui.panels.main_panel import MainPanel
+from muezza.presentation.account_manager.support.app_log import app_log
+from muezza.presentation.account_manager.ui.panels.main_panel import MainPanel
 
 
 @pytest.fixture(scope="module")

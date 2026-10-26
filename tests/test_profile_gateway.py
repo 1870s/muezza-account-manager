@@ -1,4 +1,4 @@
-from warestore.infrastructure.steam.profile_gateway import SteamProfileGateway
+from muezza.infrastructure.steam.profile_gateway import SteamProfileGateway
 
 
 def test_parse_in_game_status(monkeypatch):

@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
-from warestore.domain.accounts.activity import format_last_played
-from warestore.infrastructure.persistence.metadata_repository import AccountMetadataRepository
+from muezza.domain.accounts.activity import format_last_played
+from muezza.infrastructure.persistence.metadata_repository import AccountMetadataRepository
 
 
 def test_format_last_played_never():
@@ -97,7 +97,7 @@ def test_cs2_rank_defaults_when_absent(tmp_path):
 
 
 def test_account_check_roundtrip(tmp_path):
-    from warestore.infrastructure.persistence.metadata_repository import AccountMetadataRepository
+    from muezza.infrastructure.persistence.metadata_repository import AccountMetadataRepository
 
     repo = AccountMetadataRepository(str(tmp_path / "meta.json"))
     repo.set_account_check(
@@ -111,7 +111,7 @@ def test_account_check_roundtrip(tmp_path):
 
 
 def test_account_check_saves_wingman(tmp_path):
-    from warestore.infrastructure.persistence.metadata_repository import AccountMetadataRepository
+    from muezza.infrastructure.persistence.metadata_repository import AccountMetadataRepository
 
     repo = AccountMetadataRepository(str(tmp_path / "meta.json"))
     repo.set_account_check(
@@ -122,7 +122,7 @@ def test_account_check_saves_wingman(tmp_path):
 
 
 def test_pending_check_keeps_previous_results(tmp_path):
-    from warestore.infrastructure.persistence.metadata_repository import AccountMetadataRepository
+    from muezza.infrastructure.persistence.metadata_repository import AccountMetadataRepository
 
     repo = AccountMetadataRepository(str(tmp_path / "meta.json"))
     repo.set_account_check("1", summary="ok", cs2_level=6, now=100)
@@ -132,14 +132,14 @@ def test_pending_check_keeps_previous_results(tmp_path):
 
 
 def test_old_records_default_new_fields():
-    from warestore.domain.accounts.models import AccountRecord
+    from muezza.domain.accounts.models import AccountRecord
 
     rec = AccountRecord.from_raw({"color": "#fff"})
     assert (rec.cs2_level, rec.last_check, rec.last_check_summary, rec.check_pending) == (-1, 0, "", False)
 
 
 def test_partial_check_saves_results_and_stays_pending(tmp_path):
-    from warestore.infrastructure.persistence.metadata_repository import AccountMetadataRepository
+    from muezza.infrastructure.persistence.metadata_repository import AccountMetadataRepository
 
     repo = AccountMetadataRepository(str(tmp_path / "meta.json"))
     repo.set_account_check("1", summary="ok", cs2_level=6, prime=1, now=100)
@@ -150,13 +150,13 @@ def test_partial_check_saves_results_and_stays_pending(tmp_path):
 
 
 def test_prime_defaults_to_unknown():
-    from warestore.domain.accounts.models import AccountRecord
+    from muezza.domain.accounts.models import AccountRecord
 
     assert AccountRecord.from_raw({"color": "#fff"}).prime == -1
 
 
 def test_service_medal_roundtrip(tmp_path):
-    from warestore.infrastructure.persistence.metadata_repository import AccountMetadataRepository
+    from muezza.infrastructure.persistence.metadata_repository import AccountMetadataRepository
 
     repo = AccountMetadataRepository(str(tmp_path / "meta.json"))
     assert repo.get("1").service_medal == -1
@@ -165,7 +165,7 @@ def test_service_medal_roundtrip(tmp_path):
 
 
 def test_medals_roundtrip(tmp_path):
-    from warestore.infrastructure.persistence.metadata_repository import AccountMetadataRepository
+    from muezza.infrastructure.persistence.metadata_repository import AccountMetadataRepository
 
     repo = AccountMetadataRepository(str(tmp_path / "meta.json"))
     assert repo.get("1").medals == []

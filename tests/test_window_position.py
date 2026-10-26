@@ -1,7 +1,7 @@
 from PyQt5.QtCore import QRect
 
-from warestore.presentation.account_manager.support.dpi import migrate_interface_scale
-from warestore.presentation.account_manager.support.window_position import title_bar_visible
+from muezza.presentation.account_manager.support.dpi import migrate_interface_scale
+from muezza.presentation.account_manager.support.window_position import title_bar_visible
 
 SCREENS = [QRect(0, 0, 2560, 1400), QRect(2560, 0, 1707, 920)]  # 1440p + 4K@150%
 

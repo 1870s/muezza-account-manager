@@ -2,8 +2,8 @@
 
 import pytest
 
-from warestore.infrastructure.persistence import vault_crypto
-from warestore.presentation.account_manager.support import vault_unlock
+from muezza.infrastructure.persistence import vault_crypto
+from muezza.presentation.account_manager.support import vault_unlock
 
 
 def test_password_and_recovery_unlock_same_dek():

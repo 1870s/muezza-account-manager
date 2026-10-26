@@ -2,9 +2,9 @@ import sys
 
 import pytest
 
-from warestore.infrastructure.persistence.settings_repository import SettingsRepository
-from warestore.presentation.account_manager.ui.theme import taskbar
-from warestore.presentation.account_manager.ui.theme.taskbar import (
+from muezza.infrastructure.persistence.settings_repository import SettingsRepository
+from muezza.presentation.account_manager.ui.theme import taskbar
+from muezza.presentation.account_manager.ui.theme.taskbar import (
     GW_OWNER,
     GWL_EXSTYLE,
     TASKBAR_HIDE,

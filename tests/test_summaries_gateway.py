@@ -1,9 +1,9 @@
 import json
 
-import warestore.infrastructure.steam.level_gateway as level_module
-import warestore.infrastructure.steam.summaries_gateway as sum_module
-from warestore.infrastructure.steam.level_gateway import SteamLevelGateway
-from warestore.infrastructure.steam.summaries_gateway import SteamSummariesGateway
+import muezza.infrastructure.steam.level_gateway as level_module
+import muezza.infrastructure.steam.summaries_gateway as sum_module
+from muezza.infrastructure.steam.level_gateway import SteamLevelGateway
+from muezza.infrastructure.steam.summaries_gateway import SteamSummariesGateway
 
 
 class _FakeResp:

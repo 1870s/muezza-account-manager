@@ -5,11 +5,11 @@ import os
 
 import pytest
 
-from warestore.infrastructure.persistence.atomic_write import (
+from muezza.infrastructure.persistence.atomic_write import (
     atomic_write_bytes,
     atomic_write_text,
 )
-from warestore.infrastructure.persistence.json_store import JsonStore
+from muezza.infrastructure.persistence.json_store import JsonStore
 
 
 def test_writes_content(tmp_path):

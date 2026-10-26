@@ -3,7 +3,7 @@
 
 import os
 
-import warestore.presentation.account_manager.ui.avatars as av
+import muezza.presentation.account_manager.ui.avatars as av
 
 
 def test_ensure_avatar_downloaded_caches_by_hash(tmp_path, monkeypatch):

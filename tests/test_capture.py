@@ -1,7 +1,7 @@
 import sys
 from ctypes import addressof, c_int, c_uint, wintypes
 
-from warestore.presentation.account_manager.ui.theme.capture import (
+from muezza.presentation.account_manager.ui.theme.capture import (
     GWL_EXSTYLE,
     STYLESTRUCT,
     WM_STYLECHANGING,

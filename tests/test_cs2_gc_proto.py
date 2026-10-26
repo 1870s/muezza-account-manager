@@ -1,6 +1,6 @@
 import pytest
 
-from warestore.infrastructure.steam import cs2_gc_proto as gp
+from muezza.infrastructure.steam import cs2_gc_proto as gp
 
 ACCT = 39_734_273  # synthetic account id
 OTHER = 12_345
@@ -109,3 +109,52 @@ def test_account_profile_carries_the_displayed_medals():
     medals = gp._bfield(9, gp._vfield(7, 874) + gp._vfield(7, 4951) + gp._vfield(8, 874))
     prof = gp.decode_account_profile(gp._vfield(1, ACCT) + medals)
     assert prof.medals == (874, 4951)
+
+
+def test_featured_medal_counts_even_when_nothing_else_is_displayed():
+    medals = gp._bfield(9, gp.encode_player_medals([], featured=4951))
+    prof = gp.decode_account_profile(gp._vfield(1, ACCT) + medals)
+    assert prof.medals == (4951,)
+
+
+def test_featured_medal_comes_first_without_repeats():
+    info = gp.encode_player_medals([874, 4951, 6001], featured=4951)
+    assert gp.decode_player_medals(info) == [4951, 874, 6001]
+
+
+def test_packed_displayed_medals_are_decoded():
+    info = gp.encode_player_medals([874, 4951], packed=True)
+    assert gp.decode_player_medals(info) == [874, 4951]
+
+
+def test_profile_encoder_round_trips_the_medals():
+    buf = gp.encode_account_profile(ACCT, level=3, medals_info=gp.encode_player_medals([874], featured=6001))
+    assert gp.decode_account_profile(buf).medals == (6001, 874)
+
+
+def test_inventory_def_indexes_are_read_from_the_so_cache():
+    welcome = gp.encode_welcome(
+        [
+            (gp.SO_TYPE_ECON_ITEM, gp.encode_econ_item_object(1, ACCT, 4951)),   # service medal
+            (gp.SO_TYPE_ECON_ITEM, gp.encode_econ_item_object(2, ACCT, 7)),      # AK-47
+            (gp.SO_TYPE_ECON_ITEM, gp.encode_econ_item_object(3, ACCT, 874)),    # coin
+            (gp.SO_TYPE_ECON_ITEM, gp.encode_econ_item_object(4, ACCT, 874)),    # same def index twice
+            (gp.SO_TYPE_ECON_ITEM, gp.encode_econ_item_object(5, OTHER, 6001)),  # someone else's
+            (3, gp.encode_equip_slot_object(ACCT, gp.TEAM_T, 4, 64)),           # not an item object
+        ]
+    )
+    assert gp.parse_inventory_def_indexes(welcome, ACCT) == [7, 874, 4951]
+
+
+def test_inventory_skips_a_malformed_item_object():
+    welcome = gp.encode_welcome(
+        [
+            (gp.SO_TYPE_ECON_ITEM, b"\x0a\x05ab"),
+            (gp.SO_TYPE_ECON_ITEM, gp.encode_econ_item_object(1, ACCT, 4951)),
+        ]
+    )
+    assert gp.parse_inventory_def_indexes(welcome, ACCT) == [4951]
+
+
+def test_inventory_of_an_empty_welcome_is_empty():
+    assert gp.parse_inventory_def_indexes(b"", ACCT) == []

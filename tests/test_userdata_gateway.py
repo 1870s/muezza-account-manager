@@ -1,7 +1,7 @@
 import os
 
-from warestore.config.settings import STEAMID64_BASE
-from warestore.infrastructure.steam.userdata_gateway import UserdataGateway
+from muezza.config.settings import STEAMID64_BASE
+from muezza.infrastructure.steam.userdata_gateway import UserdataGateway
 
 
 def _id64(id32: int) -> str:

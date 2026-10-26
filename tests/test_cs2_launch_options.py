@@ -5,8 +5,8 @@ import os
 
 import vdf
 
-from warestore.config.settings import STEAMID64_BASE
-from warestore.infrastructure.steam.persona_gateway import PersonaGateway
+from muezza.config.settings import STEAMID64_BASE
+from muezza.infrastructure.steam.persona_gateway import PersonaGateway
 
 SRC = str(STEAMID64_BASE + 1000)  # id32 = 1000
 DST = str(STEAMID64_BASE + 2000)  # id32 = 2000
