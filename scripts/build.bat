@@ -21,12 +21,16 @@ if exist "%ROOT%\build" rmdir /s /q "%ROOT%\build"
 if exist "%OUT%\Muezza.exe" del /f /q "%OUT%\Muezza.exe"
 if exist "%OUT%\MuezzaSetup.exe" del /f /q "%OUT%\MuezzaSetup.exe"
 if exist "%OUT%\exe" rmdir /s /q "%OUT%\exe"
-if exist "%OUT%\Muezza" rmdir /s /q "%OUT%\Muezza"
+if exist "%OUT%\.Muezza-new" rmdir /s /q "%OUT%\.Muezza-new"
+if exist "%OUT%\.Muezza-old" rmdir /s /q "%OUT%\.Muezza-old"
 
+rem Build next to the current app and swap at the end: deleting dist\Muezza up
+rem front leaves a running (or just started) Muezza.exe without its _internal
+rem folder ("Failed to load Python DLL").
 echo [*] Building app folder (onedir)...
 uv run pyinstaller ^
   --noconfirm ^
-  --distpath "%OUT%" ^
+  --distpath "%OUT%\.Muezza-new" ^
   --workpath "%ROOT%\build\pyi-work" ^
   "%ROOT%\muezza.spec"
 if errorlevel 1 set "RC=1" & goto end
@@ -34,10 +38,23 @@ if errorlevel 1 set "RC=1" & goto end
 echo [*] Removing build dir...
 if exist "%ROOT%\build" rmdir /s /q "%ROOT%\build"
 
-if not exist "%OUT%\Muezza\Muezza.exe" (
+if not exist "%OUT%\.Muezza-new\Muezza\Muezza.exe" (
   echo [!] Build failed — Muezza\Muezza.exe not found.
   set "RC=1" & goto end
 )
+
+echo [*] Replacing the previous build...
+if exist "%OUT%\Muezza" (
+  move "%OUT%\Muezza" "%OUT%\.Muezza-old" >nul 2>&1
+  if exist "%OUT%\Muezza" (
+    echo [!] dist\Muezza is in use — close Muezza and run the build again.
+    echo     The new build is in dist\.Muezza-new\Muezza; the old one is untouched.
+    set "RC=1" & goto end
+  )
+)
+move "%OUT%\.Muezza-new\Muezza" "%OUT%\Muezza" >nul
+rmdir "%OUT%\.Muezza-new"
+if exist "%OUT%\.Muezza-old" rmdir /s /q "%OUT%\.Muezza-old"
 
 echo [*] Locating Inno Setup compiler (ISCC)...
 set "ISCC="
