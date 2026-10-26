@@ -1,5 +1,7 @@
 # Python
 .venv/
+# Python runtime the source launcher uses (copied in, not part of the repo)
+.python/
 __pycache__/
 .pytest_cache/
 *.py[cod]
