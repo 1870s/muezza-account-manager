@@ -25,7 +25,7 @@ Muezza is a modified version of **[WareStore](https://github.com/bet3rd/warestor
 ## Features
 
 - **One-click switching** — double-click a card or press `Alt`+`Enter`.
-- **Add accounts three ways** — paste a token, bulk-import a list, or pick up the sessions Steam already remembers.
+- **Add accounts four ways** — click the **+** tile to sign in through Steam itself (password and Steam Guard go into Steam, Muezza saves the session), paste a token, bulk-import a list, or pick up the sessions Steam already remembers.
 - **Import from TcNo Account Switcher** — *Settings → Migration* previews every account TcNo knows, restores the ones Steam still has a session for (no new sign-in), carries over TcNo's notes and avatars, and never changes TcNo's data.
 - **Account check** — one invisible sign-in reads CS2 stats (Prime, level, Premier, Wingman, cooldown), copies your weapon loadout and clears Workshop subscriptions. Each step can be turned off.
 - **All CS2 medals** — service medals, operation and Premier coins, pins and trophies from the profile *and* the inventory, confirmed against a public item catalog (nothing is guessed).

@@ -292,7 +292,7 @@ class MainPanel:
         return text
 
     def _grid_row_count(self) -> int:
-        count = max(1, len(self.account_grid.filtered_cards()) or self.account_grid.card_count())
+        count = max(1, self.account_grid.slot_count())
         return (count + AccountGrid.COLS - 1) // AccountGrid.COLS
 
     @classmethod

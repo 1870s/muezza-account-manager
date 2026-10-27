@@ -440,6 +440,31 @@ class SteamLoginService:
             logger.exception(f"Switch error: {exc}")
             return False
 
+    def prepare_new_sign_in(self) -> str:
+        """Close Steam and make its next start show the sign-in screen instead
+        of signing into the last account: AutoLoginUser is cleared and no
+        account stays marked MostRecent. Every remembered account and session
+        stays as it is. Returns the previous AutoLoginUser so it can be put
+        back if no one signs in."""
+        self._process.kill()
+        previous = self._registry.autologin_user()
+        self._registry.set_autologin_user("")
+        steam_dir = self._process.install_path()
+        if steam_dir:
+            path = os.path.join(steam_dir, "config", "loginusers.vdf")
+            if os.path.exists(path):
+                text = self._files.read_text(path)
+                cleared = self._vdf.clear_most_recent(text)
+                if cleared != text:
+                    self._files.write_text(path, cleared)
+        logger.info("Steam prepared for a new sign-in.")
+        return previous
+
+    def restore_autologin(self, account_name: str) -> None:
+        """Put the auto-login account back after a sign-in that didn't happen."""
+        if account_name and not self._registry.autologin_user():
+            self._registry.set_autologin_user(account_name)
+
     def delete_loginuser(self, steam_id: str) -> bool:
         steam_dir = self._process.install_path()
         if not steam_dir:

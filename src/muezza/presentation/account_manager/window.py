@@ -19,6 +19,9 @@ from muezza.presentation.account_manager.features import (
     LoginCoordinator,
     SettingsCoordinator,
 )
+from muezza.presentation.account_manager.features.login.steam_sign_in import (
+    SteamSignInCoordinator,
+)
 from muezza.presentation.account_manager.support.single_instance import InstanceServer
 from muezza.presentation.account_manager.support.window_position import title_bar_visible
 from muezza.presentation.account_manager.ui.chrome import RoundedPanel as _RoundedPanel
@@ -158,6 +161,16 @@ class MainWindow(QMainWindow):
             apply_taskbar_mode=self.apply_taskbar_mode,
             refresh_accent=self._ui.refresh_accent,
         )
+        self._steam_sign_in = SteamSignInCoordinator(
+            self,
+            self._controller,
+            self._settings,
+            set_waiting=self._ui.account_grid.add_tile.set_waiting,
+            set_status=self._ui.info_label.setText,
+            reload_accounts=self._accounts.load_accounts,
+            check_accounts=self._accounts.check_accounts,
+            is_busy=lambda: self._login.is_busy(),
+        )
         self._cooldowns = CooldownCoordinator(
             self,
             self._presenter,
@@ -221,6 +234,7 @@ class MainWindow(QMainWindow):
         ui.account_grid.cs2_apply_requested.connect(self._accounts.apply_cs2_source)
         ui.account_grid.check_requested.connect(self._accounts.refresh_stats)
         ui.account_grid.hwid_reset_requested.connect(self._accounts.reset_hwid)
+        ui.account_grid.add_requested.connect(self._steam_sign_in.toggle)
         ui._btn_cs2_ranks.clicked.connect(self._accounts.refresh_all_stats)
         ui._btn_refresh.clicked.connect(lambda: self._accounts.load_accounts(refresh_status=True))
         ui._btn_filter.clicked.connect(self._on_filter)

@@ -10,6 +10,7 @@ from PyQt5.QtWidgets import QGridLayout, QWidget
 
 from muezza.application.account_manager.view_models import AccountCardViewState
 from muezza.presentation.account_manager.ui.accounts.account_card import AccountCard
+from muezza.presentation.account_manager.ui.accounts.add_account_tile import AddAccountTile
 from muezza.presentation.account_manager.ui.avatars import avatar_for
 
 
@@ -40,6 +41,7 @@ class AccountGrid(QWidget):
     cs2_apply_requested = pyqtSignal(object)
     check_requested = pyqtSignal(object)
     hwid_reset_requested = pyqtSignal(object)
+    add_requested = pyqtSignal()  # the "+" tile: add an account through Steam
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -59,6 +61,27 @@ class AccountGrid(QWidget):
         self._filter_no_cooldown = False
         self._filter_no_bans = False
         self._filter_tiers: set[str] = set()
+
+        # Always the slot after the last visible card; hidden while searching
+        # or filtering (a "+" between search results would only confuse).
+        self.add_tile = AddAccountTile(AccountCard.CARD_W, AccountCard.CARD_H, self)
+        self.add_tile.clicked.connect(self.add_requested)
+        self._grid.addWidget(self.add_tile, 0, 0)
+
+    def _tile_shown(self) -> bool:
+        return not (self._search_query.strip() or self.has_active_filters())
+
+    def slot_count(self) -> int:
+        """Grid cells in use: the visible cards, plus the "+" tile when shown."""
+        cards = len(self.filtered_cards()) or len(self._cards)
+        return cards + (1 if self._tile_shown() else 0)
+
+    def _place_tile(self, index: int) -> None:
+        self._grid.removeWidget(self.add_tile)
+        shown = self._tile_shown()
+        self.add_tile.setVisible(shown)
+        if shown:
+            self._grid.addWidget(self.add_tile, index // self.COLS, index % self.COLS)
 
     def cards(self) -> list[AccountCard]:
         return list(self._cards)
@@ -98,6 +121,7 @@ class AccountGrid(QWidget):
             card.relogin_requested.connect(self.relogin_requested)
             self._grid.addWidget(card, i // self.COLS, i % self.COLS)
             self._cards.append(card)
+        self._place_tile(len(self._cards))
         self._resize_to_content()
 
     def has_active_filters(self) -> bool:
@@ -143,7 +167,7 @@ class AccountGrid(QWidget):
         self.filter_accounts(self._search_query)
 
     def _resize_to_content(self) -> None:
-        count = max(1, len(self.filtered_cards()) or len(self._cards))
+        count = max(1, self.slot_count())
         rows = (count + self.COLS - 1) // self.COLS
         self.setFixedSize(self.content_width(), self.height_for_rows(rows))
 
@@ -153,6 +177,7 @@ class AccountGrid(QWidget):
             self._grid.removeWidget(card)
         for i, card in enumerate(visible):
             self._grid.addWidget(card, i // self.COLS, i % self.COLS)
+        self._place_tile(len(visible))
         self._resize_to_content()
 
     def filter_accounts(self, query: str) -> None:
@@ -261,3 +286,4 @@ class AccountGrid(QWidget):
         super().setEnabled(enabled)
         for card in self._cards:
             card.setEnabled(enabled)
+        self.add_tile.setEnabled(enabled or self.add_tile.waiting)

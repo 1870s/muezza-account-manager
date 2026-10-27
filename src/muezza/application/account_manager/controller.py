@@ -134,6 +134,15 @@ class AccountManagerController:
             logger.warning(f"CS2 config seeding skipped for added account: {exc}")
             return False
 
+    def prepare_steam_sign_in(self) -> str:
+        """Close Steam and have it open at the sign-in screen next. Blocks
+        (waits for Steam to exit): run off the Qt thread. Returns the previous
+        auto-login account for ``restore_steam_autologin``."""
+        return self._facade.steam_login.prepare_new_sign_in()
+
+    def restore_steam_autologin(self, account_name: str) -> None:
+        self._facade.steam_login.restore_autologin(account_name)
+
     def switch_account(
         self, acc: dict, persona_state: int = 7, disable_remote_play: bool = False
     ) -> bool:

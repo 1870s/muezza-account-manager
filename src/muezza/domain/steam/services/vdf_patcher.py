@@ -84,6 +84,10 @@ class VdfPatcher:
                 return text[: brace + 1] + block + text[brace + 1 :]
         return '"users"\n{\n' + block + "\n}\n" if not text.strip() else text + block
 
+    def clear_most_recent(self, text: str) -> str:
+        """No account is the "next login" any more (every MostRecent → 0)."""
+        return re.sub(r'("MostRecent"(\s+))"[^"]*"', r'\1"0"', text)
+
     def set_most_recent(self, text: str, target_steamid: str) -> str:
         text = re.sub(r'("MostRecent"(\s+))"[^"]*"', r'\1"0"', text)
         bounds = self._user_block_bounds(text, target_steamid)
